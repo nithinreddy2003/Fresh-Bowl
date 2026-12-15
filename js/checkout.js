@@ -58,7 +58,7 @@
                   ${active ? '<span class="fb-selected-tag"><i class="fa-solid fa-check me-1"></i>Selected</span>' : ""}
                 </div>
                 <span>Phone: ${escapeHtml(branch.phone)}</span>
-                <small><i class="fa-solid fa-motorcycle me-1"></i>Free delivery within 3 km</small>
+                <small><i class="fa-solid fa-motorcycle me-1"></i>Free delivery within 3 km on orders ₹100+</small>
               </div>
             </button>
           </div>`;
@@ -163,25 +163,10 @@
     if (summary.branchSelected) {
       if (subtotalEl) subtotalEl.textContent = rupees(summary.subtotal);
       if (totalEl) {
-        const distanceVal =
-          document.querySelector('input[name="deliveryDistance"]:checked')?.value ||
-          "within-3km";
-        if (distanceVal === "outside-3km") {
-          totalEl.textContent = `${rupees(summary.subtotal)} + delivery`;
-        } else {
-          totalEl.textContent = rupees(summary.subtotal);
-        }
+        totalEl.textContent = rupees(summary.subtotal);
       }
       if (deliveryEl) {
-        const distanceVal =
-          document.querySelector('input[name="deliveryDistance"]:checked')?.value ||
-          "within-3km";
-        if (distanceVal === "within-3km") {
-          deliveryEl.textContent = "Free within 3 km (branch confirms)";
-        } else {
-          deliveryEl.textContent =
-            "Delivery availability & charges confirmed by branch";
-        }
+        deliveryEl.textContent = summary.deliveryNote;
       }
     } else {
       const rangeText =
@@ -189,7 +174,7 @@
           ? rupees(summary.minSubtotal)
           : `${rupees(summary.minSubtotal)} – ${rupees(summary.maxSubtotal)} (est.)`;
       if (subtotalEl) subtotalEl.textContent = rangeText;
-      if (deliveryEl) deliveryEl.textContent = "Select branch to confirm";
+      if (deliveryEl) deliveryEl.textContent = summary.deliveryNote;
       if (totalEl) totalEl.textContent = rangeText;
     }
 

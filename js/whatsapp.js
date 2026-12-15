@@ -11,20 +11,15 @@
 
   function getDeliveryLines(branch, distanceChoice, subtotal) {
     const rupees = global.FreshBowlProducts.formatRupees;
-    if (distanceChoice === "within-3km") {
+    const minOrder = global.FreshBowlCart?.FREE_DELIVERY_MIN_ORDER || 100;
+    if (Number(subtotal) >= minOrder) {
       return {
-        deliveryText: "Delivery: Free within 3 KM,\nsubject to branch confirmation.",
+        deliveryText: "Delivery: Free within 3 KM, subject to location confirmation.",
         totalText: `*Estimated Total: ${rupees(subtotal)}*`
       };
     }
-    if (distanceChoice === "outside-3km") {
-      return {
-        deliveryText: `Delivery: Outside 3 KM — delivery availability\nand charges will be confirmed by ${branch.name} branch.`,
-        totalText: `*Estimated Total: ${rupees(subtotal)} + delivery charges (to be confirmed)*`
-      };
-    }
     return {
-      deliveryText: `Delivery: Distance not sure — free within 3 KM,\notherwise confirmed by ${branch.name} branch.`,
+      deliveryText: "Delivery: To be discussed and confirmed through WhatsApp.",
       totalText: `*Estimated Total: ${rupees(subtotal)} (subject to branch confirmation)*`
     };
   }

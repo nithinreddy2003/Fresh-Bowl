@@ -67,7 +67,11 @@
     if (!grid) return;
 
     const searchInput = document.getElementById("menuSearchInput");
-    const sortSelect = document.getElementById("menuSortSelect");
+    const sortBtn = document.getElementById("menuSortBtn");
+    const sortSheet = document.getElementById("menuSortSheet");
+    const sortBackdrop = document.getElementById("menuSortBackdrop");
+    const sortCloseBtn = document.getElementById("menuSortCloseBtn");
+    const sortOptions = document.querySelectorAll("[data-sort-option]");
     const categoryButtons = document.querySelectorAll("[data-category-filter]");
     const resultsCount = document.getElementById("menuResultsCount");
     const emptyState = document.getElementById("menuEmptyState");
@@ -88,6 +92,36 @@
         const cat = btn.getAttribute("data-category-filter");
         btn.classList.toggle("active", cat === activeCategory);
       });
+    }
+
+    function syncSortOptions() {
+      sortOptions.forEach((opt) => {
+        const val = opt.getAttribute("data-sort-option");
+        const active = val === sortMode;
+        opt.classList.toggle("active", active);
+        opt.setAttribute("aria-checked", active ? "true" : "false");
+      });
+      if (sortBtn) {
+        sortBtn.classList.toggle("is-sorted", sortMode !== "default");
+      }
+    }
+
+    function closeSortMenu() {
+      sortSheet?.classList.add("d-none");
+      sortBackdrop?.classList.add("d-none");
+      sortBtn?.setAttribute("aria-expanded", "false");
+    }
+
+    function openSortMenu() {
+      sortSheet?.classList.remove("d-none");
+      sortBackdrop?.classList.remove("d-none");
+      sortBtn?.setAttribute("aria-expanded", "true");
+    }
+
+    function toggleSortMenu() {
+      const isClosed = sortSheet?.classList.contains("d-none");
+      if (isClosed) openSortMenu();
+      else closeSortMenu();
     }
 
     function renderMenu() {
@@ -151,9 +185,33 @@
       renderMenu();
     });
 
-    sortSelect?.addEventListener("change", () => {
-      sortMode = sortSelect.value;
-      renderMenu();
+    sortBtn?.addEventListener("click", (event) => {
+      event.stopPropagation();
+      toggleSortMenu();
+    });
+
+    sortCloseBtn?.addEventListener("click", closeSortMenu);
+    sortBackdrop?.addEventListener("click", closeSortMenu);
+
+    sortOptions.forEach((opt) => {
+      opt.addEventListener("click", () => {
+        sortMode = opt.getAttribute("data-sort-option") || "default";
+        syncSortOptions();
+        closeSortMenu();
+        renderMenu();
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".fb-sort-wrap")) {
+        closeSortMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeSortMenu();
+      }
     });
 
     clearBtn?.addEventListener("click", () => {
@@ -161,12 +219,13 @@
       searchTerm = "";
       sortMode = "default";
       if (searchInput) searchInput.value = "";
-      if (sortSelect) sortSelect.value = "default";
       syncCategoryButtons();
+      syncSortOptions();
       renderMenu();
     });
 
     syncCategoryButtons();
+    syncSortOptions();
     renderMenu();
     global.addEventListener("freshbowl:branch-changed", renderMenu);
   }
@@ -389,7 +448,7 @@
         }
         if (totalQtyEl) totalQtyEl.textContent = "0";
         if (subtotalEl) subtotalEl.textContent = rupees(0);
-        if (deliveryEl) deliveryEl.textContent = "Free within 3 km of branch";
+        if (deliveryEl) deliveryEl.textContent = "Free within 3 km on orders ₹100+";
         if (totalEl) totalEl.textContent = rupees(0);
         if (checkoutLink) {
           checkoutLink.classList.add("disabled");
@@ -498,7 +557,7 @@
       if (summary.branchSelected) {
         if (subtotalEl) subtotalEl.textContent = rupees(summary.subtotal);
         if (deliveryEl) {
-          deliveryEl.textContent = `Free within 3 km of ${summary.branch.name}`;
+          deliveryEl.textContent = summary.deliveryNote;
         }
         if (totalEl) totalEl.textContent = rupees(summary.subtotal);
         estimateHint?.classList.add("d-none");
@@ -508,7 +567,7 @@
             ? rupees(summary.minSubtotal)
             : `${rupees(summary.minSubtotal)} – ${rupees(summary.maxSubtotal)} (est.)`;
         if (subtotalEl) subtotalEl.textContent = displayRange;
-        if (deliveryEl) deliveryEl.textContent = "Confirmed after branch selection";
+        if (deliveryEl) deliveryEl.textContent = summary.deliveryNote;
         if (totalEl) totalEl.textContent = displayRange;
         if (estimateHint) {
           estimateHint.classList.toggle("d-none", !summary.hasVariablePrices);

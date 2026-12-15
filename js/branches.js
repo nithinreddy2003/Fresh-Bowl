@@ -17,7 +17,8 @@
       whatsapp: "919392438030",
       whatsappUrl: "https://wa.me/919392438030",
       deliveryRadiusKm: 3,
-      deliveryText: "Free home delivery within a 3 km radius from SR Nagar branch.",
+      freeDeliveryMinOrder: 100,
+      deliveryText: "Free home delivery within 3 km on orders of ₹100 or more.",
       logo: "img/logos/fresh-bowl-sr-nagar.webp",
       tagline: "Eat Healthy • Live Healthy"
     },
@@ -30,7 +31,8 @@
       whatsapp: "917286999773",
       whatsappUrl: "https://wa.me/917286999773",
       deliveryRadiusKm: 3,
-      deliveryText: "Free home delivery within a 3 km radius from Pragathi Nagar branch.",
+      freeDeliveryMinOrder: 100,
+      deliveryText: "Free home delivery within 3 km on orders of ₹100 or more.",
       logo: "img/logos/fresh-bowl-pragathi-nagar.webp",
       tagline: "Wholesome Meals • Fresh Fruits • Better You"
     }

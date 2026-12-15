@@ -6,6 +6,14 @@
   "use strict";
 
   const CART_KEY = "freshBowlCart";
+  const FREE_DELIVERY_MIN_ORDER = 100;
+
+  function getDeliveryPolicyMessage(subtotal) {
+    if (Number(subtotal) >= FREE_DELIVERY_MIN_ORDER) {
+      return "Eligible for free delivery within 3 KM, subject to location confirmation.";
+    }
+    return "Free delivery on orders of ₹100 or more. Delivery arrangements for this order will be confirmed on WhatsApp.";
+  }
 
   function sanitizeCart(raw) {
     if (!Array.isArray(raw)) return [];
@@ -196,7 +204,7 @@
         subtotal,
         minSubtotal: subtotal,
         maxSubtotal: subtotal,
-        deliveryNote: `Free home delivery within ${branch.deliveryRadiusKm} km of ${branch.name}. Delivery availability and charges outside ${branch.deliveryRadiusKm} km will be confirmed by the selected branch.`
+        deliveryNote: getDeliveryPolicyMessage(subtotal)
       };
     }
 
@@ -216,13 +224,14 @@
       subtotal: hasVariablePrices ? null : minSubtotal,
       minSubtotal,
       maxSubtotal,
-      deliveryNote:
-        "Select SR Nagar or Pragathi Nagar to confirm exact item pricing and free delivery within 3 km."
+      deliveryNote: getDeliveryPolicyMessage(minSubtotal)
     };
   }
 
   global.FreshBowlCart = {
     CART_KEY,
+    FREE_DELIVERY_MIN_ORDER,
+    getDeliveryPolicyMessage,
     getItems,
     getTotalCount,
     addItem,

@@ -31,7 +31,8 @@
 
     <header class="site-header">
       <div class="announcement-bar">
-        <i class="fa-solid fa-leaf me-1"></i> Fresh &amp; Healthy Food | Free Home Delivery Within 3 KM
+        <i class="fa-solid fa-leaf me-1"></i>
+        <span class="d-none d-md-inline">Fresh &amp; Healthy Food | </span>Free Delivery Within 3 KM on Orders ₹100+
       </div>
       <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
         <div class="container">
@@ -70,57 +71,113 @@
     </header>
 
     <main>
-      <section class="page-hero">
+      <section class="menu-top-section">
         <div class="container">
-          <span class="eyebrow">Eat Healthy • Live Healthy</span>
-          <h1>Our Menu</h1>
-          <p>Discover delicious bowls, healthy snacks and refreshing traditional drinks.</p>
+          <!-- Row 1: Heading + Compact Location Chip -->
+          <div class="menu-header-row">
+            <div class="menu-header-copy">
+              <span class="eyebrow d-none d-md-inline-flex mb-1">Eat Healthy • Live Healthy</span>
+              <h1>Our Menu</h1>
+              <p class="d-none d-md-block mb-0">Discover delicious bowls, healthy snacks and refreshing traditional drinks.</p>
+            </div>
+            <button
+              type="button"
+              class="fb-location-chip js-open-branch-modal js-branch-btn"
+              aria-label="Select delivery branch"
+            >
+              <i class="fa-solid fa-location-dot"></i>
+              <span class="js-branch-chip-label">Select Area</span>
+              <i class="fa-solid fa-chevron-down fb-chip-chevron" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <!-- Row 2: Search + Sort on single horizontal row -->
+          <div class="fb-search-sort-row">
+            <div class="fb-search-wrap">
+              <i class="fa-solid fa-magnifying-glass fb-search-icon" aria-hidden="true"></i>
+              <input
+                id="menuSearchInput"
+                type="search"
+                class="fb-search-input"
+                placeholder="Search food..."
+                aria-label="Search menu items"
+              />
+            </div>
+
+            <div class="fb-sort-wrap">
+              <button
+                id="menuSortBtn"
+                type="button"
+                class="fb-sort-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="menuSortSheet"
+              >
+                <i class="fa-solid fa-arrow-up-wide-short" aria-hidden="true"></i>
+                <span>Sort</span>
+              </button>
+
+              <div id="menuSortBackdrop" class="fb-sort-backdrop d-none" aria-hidden="true"></div>
+              <div
+                id="menuSortSheet"
+                class="fb-sort-sheet d-none"
+                role="menu"
+                aria-label="Sort menu options"
+              >
+                <div class="fb-sort-sheet-header d-md-none">
+                  <strong>Sort by</strong>
+                  <button type="button" id="menuSortCloseBtn" class="fb-sort-close" aria-label="Close sort options">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+                <button type="button" class="fb-sort-option active" data-sort-option="default" role="menuitemradio" aria-checked="true">
+                  <span>Default</span>
+                  <i class="fa-solid fa-check"></i>
+                </button>
+                <button type="button" class="fb-sort-option" data-sort-option="price-asc" role="menuitemradio" aria-checked="false">
+                  <span>Price: Low to High</span>
+                  <i class="fa-solid fa-check"></i>
+                </button>
+                <button type="button" class="fb-sort-option" data-sort-option="price-desc" role="menuitemradio" aria-checked="false">
+                  <span>Price: High to Low</span>
+                  <i class="fa-solid fa-check"></i>
+                </button>
+                <button type="button" class="fb-sort-option" data-sort-option="name-asc" role="menuitemradio" aria-checked="false">
+                  <span>Name: A to Z</span>
+                  <i class="fa-solid fa-check"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Horizontally scrollable category filters -->
+          <div class="fb-category-row">
+            <div class="category-pills" role="group" aria-label="Menu categories">
+              <button type="button" class="category-pill-btn active" data-category-filter="all">All Items</button>
+              <button type="button" class="category-pill-btn" data-category-filter="healthy-bowls">
+                <span class="d-none d-md-inline">Healthy Bowls</span>
+                <span class="d-md-none">Bowls</span>
+              </button>
+              <button type="button" class="category-pill-btn" data-category-filter="healthy-snacks">
+                <span class="d-none d-md-inline">Healthy Snacks</span>
+                <span class="d-md-none">Snacks</span>
+              </button>
+              <button type="button" class="category-pill-btn" data-category-filter="healthy-drinks">
+                <span class="d-none d-md-inline">Healthy Drinks</span>
+                <span class="d-md-none">Drinks</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 4: Compact item count -->
+          <div class="fb-results-row">
+            <span id="menuResultsCount" class="results-count">7 items</span>
+          </div>
         </div>
       </section>
 
       <section class="shop-section">
         <div class="container">
-          <div class="menu-controls">
-            <div class="row g-3 align-items-center">
-              <div class="col-lg-5">
-                <div class="input-group">
-                  <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-                  <input
-                    id="menuSearchInput"
-                    type="search"
-                    class="form-control border-start-0"
-                    placeholder="Search bowls, sandwiches, Ragi Java, ingredients..."
-                    aria-label="Search menu items"
-                  />
-                </div>
-              </div>
-              <div class="col-sm-6 col-lg-4">
-                <button type="button" class="fb-branch-btn w-100 justify-content-center js-open-branch-modal js-branch-btn">
-                  <i class="fa-solid fa-location-dot"></i>
-                  <span class="js-branch-label">Select Delivery Location</span>
-                </button>
-              </div>
-              <div class="col-sm-6 col-lg-3">
-                <select id="menuSortSelect" class="form-select" aria-label="Sort menu items">
-                  <option value="default">Sort: Default</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="name-asc">Name: A to Z</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3 pt-3 border-top">
-              <div class="category-pills" role="group" aria-label="Menu categories">
-                <button type="button" class="category-pill-btn active" data-category-filter="all">All Items</button>
-                <button type="button" class="category-pill-btn" data-category-filter="healthy-bowls">Healthy Bowls</button>
-                <button type="button" class="category-pill-btn" data-category-filter="healthy-snacks">Healthy Snacks</button>
-                <button type="button" class="category-pill-btn" data-category-filter="healthy-drinks">Healthy Drinks</button>
-              </div>
-              <span id="menuResultsCount" class="results-count">7 items</span>
-            </div>
-          </div>
-
           <div id="menuProductGrid" class="fb-product-grid"></div>
 
           <div id="menuEmptyState" class="empty-cart bg-white border rounded-4 d-none">
@@ -142,7 +199,7 @@
               <span>Fresh Bowl<span class="brand-tm">™</span></span>
             </a>
             <p class="footer-intro">
-              Eat Healthy • Live Healthy. Freshly prepared oats bowls, healthy snacks, and traditional Ragi Java with free delivery within 3 km of our branches.
+              Eat Healthy • Live Healthy. Freshly prepared oats bowls, healthy snacks, and traditional Ragi Java with free delivery within 3 km on orders ₹100+.
             </p>
           </div>
           <div class="col-6 col-lg-2">
@@ -174,7 +231,7 @@
               <strong class="text-white">Pragathi Nagar:</strong> <a href="tel:+917286999773">7286999773</a> ·
               <a href="https://wa.me/917286999773" target="_blank" rel="noopener noreferrer">WhatsApp</a>
             </p>
-            <p class="mb-0">Free home delivery within 3 km of your selected branch.</p>
+            <p class="mb-0">Free home delivery within 3 km of your selected branch on orders ₹100+.</p>
           </div>
         </div>
         <div class="footer-bottom">

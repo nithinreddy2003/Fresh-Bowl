@@ -750,17 +750,45 @@ p {
   min-width: 0;
 }
 
+.fb-product-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 10px;
+}
+
+.fb-product-cat {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fb-primary-green);
+  font-weight: 800;
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+
 .fb-product-title {
   font-size: 14px;
   font-weight: 800;
   line-height: 1.3;
-  margin: 0 0 8px;
-  flex: 1;
+  margin: 0 0 6px;
   word-wrap: break-word;
 }
 
 .fb-product-title a:hover {
   color: var(--fb-primary-green);
+}
+
+.fb-product-ingredients {
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: var(--fb-muted);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .fb-product-footer {
@@ -780,6 +808,22 @@ p {
 .price.price-muted {
   color: #b71c1c;
   font-size: 13px;
+}
+
+.fb-details-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px dashed var(--fb-line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fb-muted);
+}
+
+.fb-details-link:hover {
+  color: var(--fb-dark-green);
 }
 
 .qty-control {
@@ -883,15 +927,43 @@ p {
   color: var(--fb-dark-green);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 400px) {
   .fb-product-info {
-    padding: 14px;
+    padding: 12px;
   }
   .fb-product-title {
-    font-size: 15px;
+    font-size: 14.5px;
+  }
+  .fb-product-ingredients {
+    font-size: 12px;
   }
   .price {
     font-size: 17px;
+  }
+}
+
+@media (min-width: 768px) {
+  .fb-product-info {
+    padding: 16px;
+  }
+  .fb-product-body {
+    margin-bottom: 14px;
+  }
+  .fb-product-cat {
+    font-size: 11px;
+  }
+  .fb-product-title {
+    font-size: 17px;
+  }
+  .fb-product-ingredients {
+    font-size: 13px;
+    line-height: 1.5;
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+  .price {
+    font-size: 19px;
   }
   .fb-add-btn,
   .fb-card-qty-control {
@@ -899,6 +971,29 @@ p {
   }
   .fb-add-btn {
     font-size: 14px;
+  }
+  .fb-details-link {
+    font-size: 13px;
+    padding-top: 8px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fb-product-info {
+    padding: 18px;
+  }
+  .fb-product-cat {
+    font-size: 11.5px;
+  }
+  .fb-product-title {
+    font-size: 18px;
+  }
+  .fb-product-ingredients {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .price {
+    font-size: 20px;
   }
 }
 
@@ -1100,32 +1195,218 @@ p {
   font-size: 1rem;
 }
 
-/* Menu / Shop Toolbar */
-.shop-section {
-  padding: 48px 0 84px;
+/* Menu / Shop Header & Compact Toolbar */
+.menu-top-section {
+  padding: 12px 0 6px;
+  background: var(--fb-cream);
 }
 
-.menu-controls {
-  background: var(--fb-white);
+.menu-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.menu-header-copy h1 {
+  font-size: 24px;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.fb-location-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(139, 195, 74, 0.16);
+  border: 1px solid rgba(7, 94, 32, 0.22);
+  color: var(--fb-dark-green);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fb-location-chip.has-branch {
+  background: rgba(139, 195, 74, 0.26);
+  border-color: var(--fb-primary-green);
+}
+
+.fb-location-chip:hover {
+  background: rgba(139, 195, 74, 0.3);
+}
+
+.fb-chip-chevron {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.fb-search-sort-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.fb-search-wrap {
+  position: relative;
+  flex: 1 1 75%;
+  min-width: 0;
+}
+
+.fb-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--fb-muted);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.fb-search-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px 0 34px;
   border: 1px solid var(--fb-line);
-  border-radius: 18px;
-  padding: 18px;
-  margin-bottom: 28px;
+  border-radius: 10px;
+  background: var(--fb-white);
+  font-size: 13.5px;
+  color: var(--fb-text);
+  outline: none;
+}
+
+.fb-search-input:focus {
+  border-color: var(--fb-dark-green);
+}
+
+.fb-sort-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.fb-sort-btn {
+  height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--fb-line);
+  border-radius: 10px;
+  background: var(--fb-white);
+  color: var(--fb-text);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.fb-sort-btn.is-sorted {
+  border-color: var(--fb-dark-green);
+  background: rgba(139, 195, 74, 0.16);
+  color: var(--fb-dark-green);
+}
+
+.fb-sort-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(19, 33, 23, 0.45);
+  z-index: 1050;
+}
+
+.fb-sort-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1060;
+  background: var(--fb-white);
+  border-radius: 20px 20px 0 0;
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.fb-sort-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--fb-line);
+}
+
+.fb-sort-close {
+  border: 0;
+  background: var(--fb-cream);
+  color: var(--fb-text);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.fb-sort-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  padding: 11px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fb-text);
+  text-align: left;
+}
+
+.fb-sort-option i {
+  opacity: 0;
+  color: var(--fb-dark-green);
+  font-size: 12px;
+}
+
+.fb-sort-option.active {
+  background: rgba(139, 195, 74, 0.16);
+  color: var(--fb-dark-green);
+  font-weight: 800;
+}
+
+.fb-sort-option.active i {
+  opacity: 1;
+}
+
+.fb-category-row {
+  margin-bottom: 8px;
 }
 
 .category-pills {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 1px 0;
+}
+
+.category-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .category-pill-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
   border: 1px solid var(--fb-line);
-  background: var(--fb-cream);
+  background: var(--fb-white);
   color: var(--fb-text);
   border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 0.84rem;
+  padding: 6px 14px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -1136,12 +1417,91 @@ p {
   color: var(--fb-white);
 }
 
+.fb-results-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .results-count {
   color: var(--fb-muted);
-  font-size: 0.82rem;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+
+.shop-section {
+  padding: 6px 0 72px;
+}
+
+@media (min-width: 768px) {
+  .menu-top-section {
+    padding: 36px 0 14px;
+  }
+
+  .menu-header-row {
+    align-items: flex-end;
+    margin-bottom: 18px;
+  }
+
+  .menu-header-copy h1 {
+    font-size: clamp(2.1rem, 3.6vw, 3rem);
+    margin-bottom: 6px;
+  }
+
+  .menu-header-copy p {
+    font-size: 1rem;
+  }
+
+  .fb-location-chip {
+    height: 38px;
+    padding: 0 15px;
+    font-size: 13.5px;
+  }
+
+  .fb-search-sort-row {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .fb-search-input,
+  .fb-sort-btn {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .fb-sort-backdrop {
+    display: none !important;
+  }
+
+  .fb-sort-sheet {
+    position: absolute;
+    left: auto;
+    right: 0;
+    top: calc(100% + 6px);
+    bottom: auto;
+    width: 215px;
+    border-radius: 14px;
+    border: 1px solid var(--fb-line);
+    padding: 6px;
+    box-shadow: var(--fb-shadow);
+    z-index: 1030;
+  }
+
+  .fb-sort-option {
+    padding: 9px 10px;
+    font-size: 13.5px;
+  }
+
+  .category-pill-btn {
+    padding: 7px 16px;
+    font-size: 13.5px;
+  }
+
+  .shop-section {
+    padding: 16px 0 84px;
+  }
 }
 
 /* Product Details */

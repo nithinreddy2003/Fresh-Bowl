@@ -21,11 +21,11 @@
       unitLabel: "",
       prices: {
         "sr-nagar": 59,
-        "pragathi-nagar": null
+        "pragathi-nagar": 59
       },
       availability: {
         "sr-nagar": true,
-        "pragathi-nagar": false
+        "pragathi-nagar": true
       },
       ingredients: [
         "Oats",

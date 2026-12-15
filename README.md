@@ -13,6 +13,7 @@ Fresh Bowl™ is a static, mobile-first healthy food ordering website with centr
 - **Availability Guardrails:** Automatically flags items unavailable at Pragathi Nagar (e.g., Mini Oats Bowl) and prevents checkout until resolved.
 - **Persistent Cart (`js/cart.js`):** Stores only product IDs and quantities in `localStorage`; live prices are always recalculated from the catalogue.
 - **WhatsApp Order Routing (`js/whatsapp.js`):** Formats a clean order summary and redirects directly to the selected branch's WhatsApp (`wa.me/919392438030` or `wa.me/917286999773`).
+- **Delivery Policy:** Free home delivery within 3 km on orders of ₹100 or more (orders below ₹100 are also accepted, with delivery arrangements confirmed via WhatsApp).
 - **Mobile-First UX:** Responsive grids, hover secondary images on desktop, mobile bottom navigation bar, sticky cart summary bar, and floating WhatsApp button.
 
 ---
@@ -21,7 +22,7 @@ Fresh Bowl™ is a static, mobile-first healthy food ordering website with centr
 
 | Product | Category | SR Nagar | Pragathi Nagar |
 |---|---|---:|---:|
-| Mini Oats Bowl | Healthy Bowls | ₹59 | Not listed |
+| Mini Oats Bowl | Healthy Bowls | ₹59 | ₹59 |
 | Oats Bowl | Healthy Bowls | ₹99 | ₹99 |
 | Chocolate Oats Bowl | Healthy Bowls | ₹129 | ₹119 |
 | High Protein Oats Bowl | Healthy Bowls | ₹139 | ₹139 |

@@ -98,7 +98,7 @@
             <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body pt-2">
-            <p class="text-muted mb-4">Choose your nearest Fresh Bowl branch for accurate menu pricing, availability, and free home delivery within 3 km.</p>
+            <p class="text-muted mb-4">Choose your nearest Fresh Bowl branch for accurate menu pricing, availability, and free home delivery within 3 km on orders of ₹100 or more.</p>
             <div class="row g-3">${cardsHtml}</div>
           </div>
         </div>
@@ -149,6 +149,9 @@
     const branch = global.FreshBowlBranches.getSelected();
     document.querySelectorAll(".js-branch-label").forEach((el) => {
       el.textContent = branch ? branch.name : "Select Delivery Location";
+    });
+    document.querySelectorAll(".js-branch-chip-label").forEach((el) => {
+      el.textContent = branch ? branch.name : "Select Area";
     });
     document.querySelectorAll(".js-branch-btn").forEach((btn) => {
       btn.classList.toggle("has-branch", Boolean(branch));
@@ -347,6 +350,7 @@
   function renderProductCard(product, branchId) {
     const available = global.FreshBowlProducts.isAvailable(product, branchId);
     const priceDisplay = global.FreshBowlProducts.formatPriceDisplay(product, branchId);
+    const shortIngredients = global.FreshBowlProducts.getShortIngredients(product);
     const branch = branchId ? global.FreshBowlBranches.getById(branchId) : null;
     const isSrOnly =
       !product.availability["pragathi-nagar"] && product.availability["sr-nagar"];
@@ -370,14 +374,21 @@
           <img src="${secondaryImg}" alt="${escapeHtml(product.name)} alternate view" class="fb-img-secondary" loading="lazy" />
         </a>
         <div class="product-info fb-product-info">
-          <h3 class="fb-product-title">
-            <a href="${detailHref}">${escapeHtml(product.name)}</a>
-          </h3>
+          <div class="fb-product-body">
+            <span class="fb-product-cat">${escapeHtml(product.categoryLabel)}</span>
+            <h3 class="fb-product-title">
+              <a href="${detailHref}">${escapeHtml(product.name)}</a>
+            </h3>
+            <p class="fb-product-ingredients">${escapeHtml(shortIngredients)}</p>
+          </div>
           <div class="fb-product-footer">
             <div class="price ${available ? "" : "price-muted"}">${escapeHtml(priceDisplay)}</div>
             <div class="fb-card-actions">
               ${renderCardActionHtml(product, branchId)}
             </div>
+            <a href="${detailHref}" class="fb-details-link">
+              View Details <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
           </div>
         </div>
       </article>`;
