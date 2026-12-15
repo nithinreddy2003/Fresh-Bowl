@@ -54,10 +54,7 @@
       const branchId = global.FreshBowlBranches.getSelectedId();
       const products = global.FreshBowlProducts.getAll();
       grid.innerHTML = products
-        .map(
-          (p) =>
-            `<div class="col-12 col-sm-6 col-lg-4 col-xl-3">${global.FreshBowlUI.renderProductCard(p, branchId)}</div>`
-        )
+        .map((p) => global.FreshBowlUI.renderProductCard(p, branchId))
         .join("");
     };
 
@@ -136,10 +133,7 @@
       } else {
         emptyState?.classList.add("d-none");
         grid.innerHTML = list
-          .map(
-            (p) =>
-              `<div class="col-12 col-sm-6 col-lg-4 col-xl-3">${global.FreshBowlUI.renderProductCard(p, branchId)}</div>`
-          )
+          .map((p) => global.FreshBowlUI.renderProductCard(p, branchId))
           .join("");
       }
     }
@@ -347,12 +341,9 @@
       if (qtyPlus) qtyPlus.disabled = !available;
 
       if (relatedGrid) {
-        const related = global.FreshBowlProducts.getRelated(product.id, 3);
+        const related = global.FreshBowlProducts.getRelated(product.id, 4);
         relatedGrid.innerHTML = related
-          .map(
-            (p) =>
-              `<div class="col-12 col-sm-6 col-lg-4">${global.FreshBowlUI.renderProductCard(p, branchId)}</div>`
-          )
+          .map((p) => global.FreshBowlUI.renderProductCard(p, branchId))
           .join("");
       }
     }

@@ -61,12 +61,21 @@
 }
 
 @media (max-width: 767.98px) {
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
   .section-pad {
-    padding: 52px 0;
+    padding: 44px 0;
   }
 
   .page-hero {
-    padding: 36px 0 32px;
+    padding: 32px 0 28px;
+  }
+
+  .shop-section {
+    padding: 32px 0 72px;
   }
 
   .hero-collage {
@@ -92,10 +101,16 @@
   }
 
   .fb-floating-wa {
-    width: 48px;
-    height: 48px;
+    width: 42px;
+    height: 42px;
+    right: 10px;
+    bottom: 70px;
     padding: 0;
     justify-content: center;
+  }
+
+  body.has-sticky-cart .fb-floating-wa {
+    bottom: 128px;
   }
 
   .cart-table-wrap {
@@ -113,8 +128,8 @@
   .fb-toast-container {
     top: auto;
     bottom: 84px;
-    left: 14px;
-    right: 14px;
+    left: 12px;
+    right: 12px;
     max-width: none;
   }
 }
@@ -125,11 +140,23 @@
     padding: 6px 10px;
   }
 
-  .fb-card-controls {
-    flex-wrap: wrap;
+  .fb-product-info {
+    padding: 9px;
+  }
+
+  .fb-product-title {
+    font-size: 13px;
+  }
+
+  .price {
+    font-size: 16px;
   }
 
   .fb-add-btn {
-    width: 100%;
+    font-size: 12px;
+  }
+
+  .fb-card-qty-control {
+    grid-template-columns: 32px 1fr 32px;
   }
 }
