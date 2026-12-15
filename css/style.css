@@ -1,0 +1,1802 @@
+/**
+ * Fresh Bowl™ — Core Stylesheet
+ * Natural, fresh, minimal food ordering UI using Fresh Bowl™ brand palette.
+ */
+:root {
+  --fb-dark-green: #075e20;
+  --fb-primary-green: #2e7d32;
+  --fb-fresh-green: #8bc34a;
+  --fb-yellow: #ffc107;
+  --fb-cream: #fffdf3;
+  --fb-cream-soft: #f6f4e6;
+  --fb-white: #ffffff;
+  --fb-text: #17251b;
+  --fb-muted: #526356;
+  --fb-line: rgba(23, 37, 27, 0.11);
+  --fb-shadow: 0 14px 36px rgba(7, 94, 32, 0.08);
+  --fb-shadow-hover: 0 20px 44px rgba(7, 94, 32, 0.14);
+  --fb-radius: 18px;
+  --fb-transition: 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--fb-text);
+  background: var(--fb-cream);
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  transition: var(--fb-transition);
+}
+
+:focus-visible {
+  outline: 3px solid var(--fb-yellow);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--fb-text);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+h1,
+h2 {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-weight: 400;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 4.4vw, 3.85rem);
+}
+
+h2 {
+  font-size: clamp(1.8rem, 3.2vw, 2.75rem);
+}
+
+h3 {
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+p {
+  color: var(--fb-muted);
+}
+
+.container {
+  max-width: 1220px;
+}
+
+/* Preloader */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--fb-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+#preloader.loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#preloader p {
+  margin: 12px 0 0;
+  color: var(--fb-dark-green);
+  font-family: "DM Serif Display", serif;
+  font-size: 1.5rem;
+}
+
+.loader-mark {
+  display: flex;
+  gap: 7px;
+}
+
+.loader-mark span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fb-dark-green);
+  animation: fbBounce 0.9s infinite alternate;
+}
+
+.loader-mark span:nth-child(2) {
+  animation-delay: 0.15s;
+  background: var(--fb-fresh-green);
+}
+
+.loader-mark span:nth-child(3) {
+  animation-delay: 0.3s;
+  background: var(--fb-yellow);
+}
+
+@keyframes fbBounce {
+  to {
+    transform: translateY(-9px);
+  }
+}
+
+/* Header & Announcement Bar */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: rgba(255, 253, 243, 0.96);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--fb-line);
+}
+
+.announcement-bar {
+  background: var(--fb-dark-green);
+  color: var(--fb-white);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  padding: 7px 14px;
+}
+
+.announcement-bar i {
+  color: var(--fb-yellow);
+}
+
+.navbar {
+  min-height: 74px;
+  padding: 10px 0;
+}
+
+.navbar-brand {
+  font-weight: 800;
+  font-size: 1.28rem;
+  letter-spacing: -0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fb-dark-green);
+}
+
+.navbar-brand:hover {
+  color: var(--fb-dark-green);
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--fb-dark-green);
+  color: var(--fb-yellow);
+  font-size: 1.05rem;
+}
+
+.brand-tm {
+  font-size: 0.65em;
+  vertical-align: super;
+  margin-left: 1px;
+}
+
+.nav-link {
+  color: var(--fb-muted);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 8px 13px !important;
+  border-radius: 999px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--fb-dark-green);
+  background: rgba(139, 195, 74, 0.16);
+}
+
+.fb-branch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(7, 94, 32, 0.25);
+  background: var(--fb-white);
+  color: var(--fb-dark-green);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fb-branch-btn i {
+  color: var(--fb-primary-green);
+}
+
+.fb-branch-btn.has-branch {
+  background: rgba(139, 195, 74, 0.18);
+  border-color: var(--fb-primary-green);
+}
+
+.fb-branch-btn:hover {
+  border-color: var(--fb-dark-green);
+  background: var(--fb-cream-soft);
+}
+
+.icon-btn {
+  border: 1px solid var(--fb-line);
+  background: var(--fb-white);
+  color: var(--fb-dark-green);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+}
+
+.icon-btn:hover {
+  border-color: var(--fb-dark-green);
+  background: var(--fb-cream-soft);
+}
+
+.cart-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--fb-dark-green);
+  color: var(--fb-white);
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--fb-cream);
+}
+
+.cart-count.has-items {
+  background: var(--fb-yellow);
+  color: var(--fb-text);
+}
+
+/* Buttons & Labels */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--fb-primary-green);
+  margin-bottom: 12px;
+}
+
+.eyebrow.light {
+  color: var(--fb-yellow);
+}
+
+.text-link {
+  color: var(--fb-dark-green);
+  font-weight: 800;
+  border-bottom: 2px solid rgba(7, 94, 32, 0.3);
+  padding-bottom: 2px;
+}
+
+.text-link:hover {
+  color: var(--fb-primary-green);
+  border-color: var(--fb-primary-green);
+}
+
+.btn {
+  border-radius: 999px;
+  font-weight: 700;
+  padding: 11px 22px;
+  font-size: 0.9rem;
+}
+
+.btn-sm {
+  padding: 8px 15px;
+  font-size: 0.82rem;
+}
+
+.btn-primary-custom {
+  background: var(--fb-dark-green);
+  border: 1px solid var(--fb-dark-green);
+  color: var(--fb-white);
+}
+
+.btn-primary-custom:hover,
+.btn-primary-custom:focus {
+  background: var(--fb-primary-green);
+  border-color: var(--fb-primary-green);
+  color: var(--fb-white);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(7, 94, 32, 0.2);
+}
+
+.btn-primary-custom:disabled {
+  background: #a5b4a9;
+  border-color: #a5b4a9;
+  color: var(--fb-white);
+  transform: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-outline-custom {
+  border: 1.5px solid var(--fb-dark-green);
+  color: var(--fb-dark-green);
+  background: transparent;
+}
+
+.btn-outline-custom:hover {
+  background: var(--fb-dark-green);
+  color: var(--fb-white);
+}
+
+.btn-light-custom {
+  background: var(--fb-yellow);
+  border: 1px solid var(--fb-yellow);
+  color: var(--fb-text);
+  font-weight: 800;
+}
+
+.btn-light-custom:hover {
+  background: #ffd13b;
+  border-color: #ffd13b;
+  color: var(--fb-text);
+}
+
+.btn-whatsapp {
+  background: #128c7e;
+  border: 1px solid #128c7e;
+  color: var(--fb-white);
+}
+
+.btn-whatsapp:hover,
+.btn-whatsapp:focus {
+  background: #075e54;
+  border-color: #075e54;
+  color: var(--fb-white);
+}
+
+.btn-whatsapp:disabled {
+  background: #9dbcb8;
+  border-color: #9dbcb8;
+  color: var(--fb-white);
+  cursor: not-allowed;
+}
+
+/* Sections */
+.section-pad {
+  padding: 72px 0;
+}
+
+.section-soft {
+  background: var(--fb-cream-soft);
+}
+
+.section-heading {
+  margin-bottom: 36px;
+}
+
+.section-heading p {
+  max-width: 600px;
+  margin: 10px auto 0;
+}
+
+/* Hero Section */
+.hero-section {
+  padding: 56px 0 68px;
+  background: radial-gradient(circle at top right, rgba(139, 195, 74, 0.14), transparent 55%),
+    var(--fb-cream);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 48px;
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--fb-primary-green);
+  margin-bottom: 14px;
+}
+
+.hero-copy h1 {
+  margin: 0 0 10px;
+}
+
+.hero-copy h1 em {
+  color: var(--fb-primary-green);
+  font-style: normal;
+}
+
+.hero-copy > p {
+  max-width: 540px;
+  font-size: 1rem;
+  margin-bottom: 24px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--fb-line);
+}
+
+.hero-highlight-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fb-text);
+}
+
+.hero-highlight-item i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(139, 195, 74, 0.24);
+  color: var(--fb-dark-green);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.78rem;
+}
+
+.hero-collage {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.hero-main-photo {
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--fb-shadow);
+  background: var(--fb-white);
+  position: relative;
+}
+
+.hero-main-photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  object-fit: cover;
+}
+
+.hero-side-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.hero-side-card {
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--fb-white);
+  box-shadow: var(--fb-shadow);
+  position: relative;
+}
+
+.hero-side-card img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.hero-photo-tag {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  background: rgba(255, 253, 243, 0.94);
+  color: var(--fb-dark-green);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* Feature & Principle Cards */
+.feature-card,
+.principle-card {
+  height: 100%;
+  background: var(--fb-white);
+  border: 1px solid var(--fb-line);
+  border-radius: var(--fb-radius);
+  padding: 26px;
+  box-shadow: 0 6px 20px rgba(23, 37, 27, 0.04);
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(139, 195, 74, 0.22);
+  color: var(--fb-dark-green);
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+}
+
+.feature-card h3,
+.principle-card h3 {
+  margin-bottom: 8px;
+}
+
+.feature-card p,
+.principle-card p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Categories */
+.category-card {
+  display: block;
+  position: relative;
+  border-radius: var(--fb-radius);
+  overflow: hidden;
+  box-shadow: var(--fb-shadow);
+  background: var(--fb-dark-green);
+}
+
+.category-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.category-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 94, 32, 0.08) 25%, rgba(15, 36, 20, 0.84) 100%);
+}
+
+.category-card-body {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 20px;
+  z-index: 2;
+  color: var(--fb-white);
+}
+
+.category-card-body span {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--fb-yellow);
+  margin-bottom: 4px;
+}
+
+.category-card-body h3 {
+  color: var(--fb-white);
+  font-family: "DM Serif Display", serif;
+  font-size: 1.65rem;
+  font-weight: 400;
+  margin: 0 0 4px;
+}
+
+.category-card-body p {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.84rem;
+  margin: 0;
+}
+
+.category-card:hover img {
+  transform: scale(1.04);
+}
+
+/* Product Cards */
+.fb-product-card {
+  height: 100%;
+  background: var(--fb-white);
+  border: 1px solid var(--fb-line);
+  border-radius: var(--fb-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 18px rgba(23, 37, 27, 0.04);
+  transition: transform var(--fb-transition), box-shadow var(--fb-transition);
+}
+
+.fb-product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--fb-shadow-hover);
+}
+
+.fb-product-card.is-unavailable {
+  opacity: 0.86;
+}
+
+.fb-product-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--fb-cream-soft);
+  aspect-ratio: 4 / 3;
+}
+
+.fb-product-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.35s ease, transform 0.55s ease;
+}
+
+.fb-img-secondary {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .fb-product-card:hover .fb-img-secondary {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  .fb-product-card:hover .fb-img-primary {
+    transform: scale(1.03);
+  }
+}
+
+.badge-soft {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 3;
+  background: rgba(255, 253, 243, 0.94);
+  color: var(--fb-dark-green);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.badge-soft.badge-sronly {
+  background: var(--fb-yellow);
+  color: var(--fb-text);
+}
+
+.badge-soft.badge-unavailable {
+  background: #fbe9e7;
+  color: #b71c1c;
+}
+
+.fb-product-info {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.fb-product-cat {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--fb-primary-green);
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.fb-product-info h3 {
+  font-size: 1.06rem;
+  margin: 0 0 6px;
+}
+
+.fb-product-info h3 a:hover {
+  color: var(--fb-primary-green);
+}
+
+.fb-product-ingredients {
+  font-size: 0.8rem;
+  color: var(--fb-muted);
+  margin: 0 0 12px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.fb-product-price-row {
+  margin-bottom: 12px;
+}
+
+.price {
+  color: var(--fb-dark-green);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.price.price-muted {
+  color: #b71c1c;
+  font-size: 0.84rem;
+}
+
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--fb-line);
+  border-radius: 999px;
+  background: var(--fb-cream);
+  overflow: hidden;
+}
+
+.qty-control button {
+  border: 0;
+  background: transparent;
+  width: 36px;
+  height: 38px;
+  font-weight: 800;
+  color: var(--fb-dark-green);
+}
+
+.qty-control button:hover:not(:disabled) {
+  background: rgba(139, 195, 74, 0.25);
+}
+
+.qty-control input {
+  width: 34px;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--fb-text);
+  outline: none;
+}
+
+.qty-control-sm button {
+  width: 30px;
+  height: 34px;
+}
+
+.qty-control-sm input {
+  width: 28px;
+  font-size: 0.82rem;
+}
+
+.fb-card-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-add-btn {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.fb-add-btn.is-added {
+  background: var(--fb-primary-green);
+  border-color: var(--fb-primary-green);
+}
+
+.fb-card-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--fb-line);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.fb-details-link {
+  color: var(--fb-muted);
+}
+
+.fb-details-link:hover {
+  color: var(--fb-dark-green);
+}
+
+.fb-view-cart-inline {
+  color: var(--fb-primary-green);
+  font-weight: 800;
+}
+
+/* Branch Cards */
+.fb-branch-card {
+  background: var(--fb-white);
+  border: 1.5px solid var(--fb-line);
+  border-radius: 22px;
+  padding: 28px;
+  height: 100%;
+  box-shadow: var(--fb-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.fb-branch-card.active {
+  border-color: var(--fb-dark-green);
+  box-shadow: 0 16px 38px rgba(7, 94, 32, 0.14);
+}
+
+.fb-branch-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.fb-branch-logo {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: var(--fb-cream);
+  border: 2px solid var(--fb-line);
+  flex-shrink: 0;
+}
+
+.fb-branch-logo-sm {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: var(--fb-cream);
+  border: 1px solid var(--fb-line);
+  flex-shrink: 0;
+}
+
+.fb-branch-meta {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.fb-branch-meta li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--fb-text);
+}
+
+.fb-branch-meta i {
+  color: var(--fb-primary-green);
+  margin-top: 4px;
+}
+
+.fb-branch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Branch Selection Modal */
+.fb-modal-content {
+  border-radius: 24px;
+  border: 1px solid var(--fb-line);
+  background: var(--fb-cream);
+  padding: 12px;
+}
+
+.fb-branch-option {
+  background: var(--fb-white);
+  border: 1.5px solid var(--fb-line);
+  border-radius: 18px;
+  padding: 18px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.fb-branch-option.active {
+  border-color: var(--fb-dark-green);
+  background: rgba(139, 195, 74, 0.08);
+}
+
+.fb-branch-option-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.fb-branch-option-top h4 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 2px 0 4px;
+}
+
+.fb-branch-pill {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fb-primary-green);
+}
+
+.fb-branch-delivery {
+  font-size: 0.84rem;
+  color: var(--fb-muted);
+  margin-bottom: 14px;
+}
+
+/* How to order steps */
+.step-card {
+  background: var(--fb-white);
+  border: 1px solid var(--fb-line);
+  border-radius: var(--fb-radius);
+  padding: 24px;
+  height: 100%;
+  position: relative;
+}
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--fb-dark-green);
+  color: var(--fb-yellow);
+  font-weight: 800;
+  font-size: 0.9rem;
+  margin-bottom: 14px;
+}
+
+/* CTA Banner */
+.cta-banner {
+  background: var(--fb-dark-green);
+  color: var(--fb-white);
+  border-radius: 26px;
+  padding: clamp(32px, 5vw, 56px);
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.cta-banner h2 {
+  color: var(--fb-white);
+  margin: 0 0 10px;
+}
+
+.cta-banner p {
+  color: rgba(255, 255, 255, 0.86);
+  margin: 0 0 22px;
+}
+
+.cta-banner-media img {
+  border-radius: 18px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* Page Hero */
+.page-hero {
+  padding: 54px 0 46px;
+  background: var(--fb-cream-soft);
+  border-bottom: 1px solid var(--fb-line);
+}
+
+.page-hero h1 {
+  margin: 0 0 10px;
+}
+
+.page-hero p {
+  max-width: 640px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Menu / Shop Toolbar */
+.shop-section {
+  padding: 48px 0 84px;
+}
+
+.menu-controls {
+  background: var(--fb-white);
+  border: 1px solid var(--fb-line);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 28px;
+}
+
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-pill-btn {
+  border: 1px solid var(--fb-line);
+  background: var(--fb-cream);
+  color: var(--fb-text);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.category-pill-btn:hover,
+.category-pill-btn.active {
+  background: var(--fb-dark-green);
+  border-color: var(--fb-dark-green);
+  color: var(--fb-white);
+}
+
+.results-count {
+  color: var(--fb-muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Product Details */
+.product-detail-section {
+  padding: 52px 0 72px;
+}
+
+.product-gallery-main {
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--fb-line);
+  background: var(--fb-white);
+}
+
+.product-gallery-main img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.product-thumbs {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.product-thumb {
+  width: 96px;
+  border: 2px solid transparent;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--fb-white);
+}
+
+.product-thumb.active {
+  border-color: var(--fb-dark-green);
+}
+
+.product-thumb img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.detail-category {
+  color: var(--fb-primary-green);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+}
+
+.detail-title {
+  font-family: "DM Serif Display", serif;
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  margin: 6px 0 12px;
+}
+
+.detail-price {
+  color: var(--fb-dark-green);
+  font-size: 1.55rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.fb-avail-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(139, 195, 74, 0.18);
+  color: var(--fb-dark-green);
+  margin-bottom: 18px;
+}
+
+.fb-avail-pill.is-unavailable {
+  background: #fbe9e7;
+  color: #b71c1c;
+}
+
+.detail-options {
+  border-top: 1px solid var(--fb-line);
+  border-bottom: 1px solid var(--fb-line);
+  padding: 20px 0;
+  margin: 20px 0;
+}
+
+.option-label {
+  display: block;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: var(--fb-muted);
+  margin-bottom: 8px;
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ingredients-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px 16px;
+}
+
+.ingredients-list li {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--fb-text);
+}
+
+.detail-meta {
+  margin-top: 22px;
+  display: grid;
+  gap: 10px;
+}
+
+.detail-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--fb-line);
+  font-size: 0.88rem;
+}
+
+.detail-meta span:first-child {
+  color: var(--fb-muted);
+}
+
+.allergen-box {
+  background: var(--fb-cream-soft);
+  border: 1px solid var(--fb-line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 0.84rem;
+  color: var(--fb-muted);
+}
+
+/* Cart & Checkout */
+.cart-section,
+.checkout-section {
+  padding: 48px 0 84px;
+}
+
+.cart-table-wrap {
+  background: var(--fb-white);
+  border: 1px solid var(--fb-line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.cart-table {
+  margin: 0;
+  vertical-align: middle;
+}
+
+.cart-table th {
+  background: var(--fb-cream-soft);
+  border: 0;
+  padding: 14px 18px;
+  color: var(--fb-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cart-table td {
+  padding: 16px 18px;
+  border-color: var(--fb-line);
+}
+
+.cart-product {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 240px;
+}
+
+.cart-product img {
+  width: 78px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.cart-product small {
+  display: block;
+  color: var(--fb-primary-green);
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+}
+
+.remove-item {
+  border: 0;
+  background: transparent;
+  color: var(--fb-muted);
+  padding: 6px 10px;
+}
+
+.remove-item:hover {
+  color: #b71c1c;
+}
+
+.cart-summary {
+  background: var(--fb-white);
+  border: 1px solid var(--fb-line);
+  border-radius: 20px;
+  padding: 26px;
+  position: sticky;
+  top: 128px;
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 9px 0;
+  color: var(--fb-muted);
+  font-size: 0.92rem;
+}
+
+.summary-line strong {
+  color: var(--fb-text);
+  text-align: right;
+}
+
+.summary-line.total {
+  color: var(--fb-dark-green);
+  font-weight: 800;
+  font-size: 1.08rem;
+  padding-top: 14px;
+  margin-top: 8px;
+  border-top: 1px solid var(--fb-line);
+}
+
+.empty-cart {
+  padding: 54px 24px;
+  text-align: center;
+}
+
+.empty-cart i {
+  font-size: 2.5rem;
+  color: var(--fb-primary-green);
+  margin-bottom: 14px;
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.checkout-card {
+  background: var(--fb-white);
+  border: 1px solid var(--fb-line);
+  border-radius: 20px;
+  padding: 26px;
+}
+
+.checkout-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 18px;
+}
+
+.form-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--fb-dark-green);
+}
+
+.form-control,
+.form-select {
+  border: 1px solid var(--fb-line);
+  background: var(--fb-cream);
+  border-radius: 12px;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 0.92rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--fb-dark-green);
+  box-shadow: 0 0 0 3px rgba(7, 94, 32, 0.12);
+  background: var(--fb-white);
+}
+
+.fb-checkout-branch-card {
+  width: 100%;
+  text-align: left;
+  background: var(--fb-cream);
+  border: 1.5px solid var(--fb-line);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fb-checkout-branch-card:hover {
+  border-color: var(--fb-primary-green);
+}
+
+.fb-checkout-branch-card.active {
+  border-color: var(--fb-dark-green);
+  background: rgba(139, 195, 74, 0.14);
+}
+
+.fb-checkout-branch-info {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+
+.fb-checkout-branch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-selected-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--fb-white);
+  background: var(--fb-dark-green);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.fb-checkout-branch-info span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--fb-text);
+}
+
+.fb-checkout-branch-info small {
+  font-size: 0.75rem;
+  color: var(--fb-muted);
+}
+
+.distance-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--fb-line);
+  border-radius: 12px;
+  background: var(--fb-cream);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.distance-option:has(input:checked) {
+  border-color: var(--fb-dark-green);
+  background: rgba(139, 195, 74, 0.14);
+}
+
+.checkout-items {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.checkout-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.checkout-item.is-unavailable {
+  opacity: 0.65;
+}
+
+.checkout-item img {
+  width: 60px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.checkout-item-info {
+  flex: 1;
+}
+
+.checkout-item-info strong {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.checkout-item-info span {
+  color: var(--fb-muted);
+  font-size: 0.78rem;
+}
+
+.checkout-item-price {
+  color: var(--fb-dark-green);
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.whatsapp-message-preview {
+  background: var(--fb-cream);
+  border: 1px solid var(--fb-line);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 10px;
+  color: var(--fb-text);
+}
+
+/* About & Contact */
+.story-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.story-image img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 24px;
+  box-shadow: var(--fb-shadow);
+}
+
+.contact-card {
+  background: var(--fb-white);
+  border: 1px solid var(--fb-line);
+  padding: clamp(24px, 4vw, 38px);
+  border-radius: 22px;
+  box-shadow: var(--fb-shadow);
+}
+
+/* Footer */
+.site-footer {
+  background: #132117;
+  color: var(--fb-white);
+  padding: 64px 0 26px;
+}
+
+.footer-brand {
+  color: var(--fb-white);
+}
+
+.footer-brand .brand-mark {
+  background: var(--fb-yellow);
+  color: var(--fb-text);
+}
+
+.footer-intro {
+  max-width: 340px;
+  color: #c1cec4;
+  margin: 14px 0 18px;
+  font-size: 0.9rem;
+}
+
+.site-footer h4 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--fb-yellow);
+  margin-bottom: 16px;
+}
+
+.site-footer ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.site-footer li {
+  margin-bottom: 8px;
+}
+
+.site-footer li a,
+.site-footer p,
+.site-footer p a {
+  color: #c1cec4;
+  font-size: 0.86rem;
+}
+
+.site-footer li a:hover,
+.site-footer p a:hover {
+  color: var(--fb-white);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  margin-top: 44px;
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  color: #9cb0a0;
+  font-size: 0.82rem;
+}
+
+/* Floating Controls & Toasts */
+.fb-toast-container {
+  position: fixed;
+  top: 122px;
+  right: 18px;
+  z-index: 1090;
+  display: grid;
+  gap: 8px;
+  max-width: 340px;
+  pointer-events: none;
+}
+
+.fb-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: var(--fb-dark-green);
+  color: var(--fb-white);
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.fb-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fb-toast-warning {
+  background: #8a5300;
+}
+
+.fb-toast-error {
+  background: #b71c1c;
+}
+
+.fb-floating-wa {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 950;
+  border: 0;
+  border-radius: 999px;
+  background: #128c7e;
+  color: var(--fb-white);
+  padding: 11px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  box-shadow: 0 10px 26px rgba(18, 140, 126, 0.35);
+}
+
+.fb-floating-wa:hover {
+  background: #075e54;
+  transform: translateY(-2px);
+}
+
+.fb-floating-wa i {
+  font-size: 1.2rem;
+}
+
+.back-to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 78px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fb-dark-green);
+  color: var(--fb-white);
+  z-index: 940;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  box-shadow: 0 8px 20px rgba(7, 94, 32, 0.22);
+}
+
+.back-to-top.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.fb-sticky-cart {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 960;
+  width: min(460px, calc(100% - 32px));
+}
+
+.fb-sticky-cart-inner {
+  background: var(--fb-dark-green);
+  color: var(--fb-white);
+  border-radius: 999px;
+  padding: 8px 10px 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 14px 34px rgba(7, 94, 32, 0.32);
+}
+
+.fb-sticky-cart-info {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.84rem;
+}
+
+.fb-sticky-warn {
+  font-size: 0.7rem;
+  color: var(--fb-yellow);
+}
+
+.fb-mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1015;
+  background: var(--fb-white);
+  border-top: 1px solid var(--fb-line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.06);
+}
+
+.fb-mobile-nav-item {
+  border: 0;
+  background: transparent;
+  color: var(--fb-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 0;
+}
+
+.fb-mobile-nav-item.active,
+.fb-mobile-nav-item:hover {
+  color: var(--fb-dark-green);
+}
+
+.fb-mobile-cart-icon {
+  position: relative;
+  display: inline-block;
+}
+
+.fb-mobile-cart-icon .cart-count {
+  top: -6px;
+  right: -10px;
+}
+
+/* Reveal Animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

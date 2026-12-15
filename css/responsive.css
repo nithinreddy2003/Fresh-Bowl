@@ -1,0 +1,135 @@
+/**
+ * Fresh Bowl™ — Responsive Overrides
+ * Mobile-first adjustments for 360px, 390px, 768px, 1024px, and 1440px viewports.
+ */
+@media (max-width: 991.98px) {
+  body {
+    padding-bottom: 66px;
+  }
+
+  body.has-sticky-cart {
+    padding-bottom: 124px;
+  }
+
+  .hero-grid,
+  .story-grid,
+  .cta-banner,
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-section {
+    padding: 36px 0 48px;
+  }
+
+  .cart-summary {
+    position: static;
+  }
+
+  .fb-sticky-cart {
+    bottom: 72px;
+  }
+
+  .fb-floating-wa {
+    bottom: 74px;
+    right: 14px;
+    padding: 10px 14px;
+  }
+
+  body.has-sticky-cart .fb-floating-wa {
+    bottom: 130px;
+  }
+
+  .back-to-top {
+    bottom: 132px;
+    right: 14px;
+  }
+
+  body.has-sticky-cart .back-to-top {
+    bottom: 186px;
+  }
+
+  .navbar-collapse {
+    padding: 12px 0 6px;
+  }
+
+  .nav-actions-wrap {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--fb-line);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .section-pad {
+    padding: 52px 0;
+  }
+
+  .page-hero {
+    padding: 36px 0 32px;
+  }
+
+  .hero-collage {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-main-photo img {
+    min-height: 240px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .hero-side-stack {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fb-branch-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fb-floating-wa-label {
+    display: none;
+  }
+
+  .fb-floating-wa {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .cart-table-wrap {
+    overflow-x: auto;
+  }
+
+  .cart-table {
+    min-width: 640px;
+  }
+
+  .checkout-card {
+    padding: 20px;
+  }
+
+  .fb-toast-container {
+    top: auto;
+    bottom: 84px;
+    left: 14px;
+    right: 14px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 399.98px) {
+  .announcement-bar {
+    font-size: 0.72rem;
+    padding: 6px 10px;
+  }
+
+  .fb-card-controls {
+    flex-wrap: wrap;
+  }
+
+  .fb-add-btn {
+    width: 100%;
+  }
+}

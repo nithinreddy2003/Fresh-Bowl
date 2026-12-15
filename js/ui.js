@@ -1,0 +1,479 @@
+/**
+ * Fresh Bowl™ — Shared UI Components & Interactions
+ * Renders navigation chrome, branch selection modal, product cards, toasts, sticky cart bar, and floating WhatsApp button.
+ */
+(function (global) {
+  "use strict";
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getActivePage() {
+    const path = (global.location.pathname || "").split("/").pop() || "index.html";
+    return path.toLowerCase();
+  }
+
+  function ensureToastContainer() {
+    let container = document.getElementById("fbToastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "fbToastContainer";
+      container.className = "fb-toast-container";
+      container.setAttribute("aria-live", "polite");
+      document.body.appendChild(container);
+    }
+    return container;
+  }
+
+  function showToast(message, type = "success") {
+    const container = ensureToastContainer();
+    const toast = document.createElement("div");
+    toast.className = `fb-toast fb-toast-${type}`;
+    const icon = document.createElement("i");
+    icon.className =
+      type === "warning"
+        ? "fa-solid fa-triangle-exclamation"
+        : type === "error"
+          ? "fa-solid fa-circle-exclamation"
+          : "fa-solid fa-circle-check";
+    const text = document.createElement("span");
+    text.textContent = message;
+    toast.appendChild(icon);
+    toast.appendChild(text);
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add("show"));
+    setTimeout(() => {
+      toast.classList.remove("show");
+      setTimeout(() => toast.remove(), 300);
+    }, 3200);
+  }
+
+  function ensureBranchModal() {
+    if (document.getElementById("branchModal")) return;
+    const branches = global.FreshBowlBranches.getAll();
+    const cardsHtml = branches
+      .map(
+        (b) => `
+      <div class="col-md-6">
+        <div class="fb-branch-option" data-branch-card="${escapeHtml(b.id)}">
+          <div class="fb-branch-option-top">
+            <img src="${escapeHtml(b.logo)}" alt="Fresh Bowl ${escapeHtml(b.name)} logo" class="fb-branch-logo-sm" loading="lazy" />
+            <div>
+              <span class="fb-branch-pill">Branch</span>
+              <h4>${escapeHtml(b.shortLabel)}</h4>
+              <p class="mb-1"><i class="fa-solid fa-phone me-1"></i> ${escapeHtml(b.phone)}</p>
+            </div>
+          </div>
+          <p class="fb-branch-delivery"><i class="fa-solid fa-motorcycle me-1"></i> ${escapeHtml(b.deliveryText)}</p>
+          <button type="button" class="btn btn-primary-custom w-100 js-select-branch" data-branch-id="${escapeHtml(b.id)}">
+            Select ${escapeHtml(b.name)}
+          </button>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    const modalEl = document.createElement("div");
+    modalEl.className = "modal fade";
+    modalEl.id = "branchModal";
+    modalEl.tabIndex = -1;
+    modalEl.setAttribute("aria-labelledby", "branchModalLabel");
+    modalEl.setAttribute("aria-hidden", "true");
+    modalEl.innerHTML = `
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content fb-modal-content">
+          <div class="modal-header border-0 pb-0">
+            <div>
+              <span class="eyebrow mb-1">Fresh Bowl™ Delivery</span>
+              <h3 class="modal-title" id="branchModalLabel">Select Delivery Location</h3>
+            </div>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body pt-2">
+            <p class="text-muted mb-4">Choose your nearest Fresh Bowl branch for accurate menu pricing, availability, and free home delivery within 3 km.</p>
+            <div class="row g-3">${cardsHtml}</div>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(modalEl);
+  }
+
+  function openBranchModal() {
+    ensureBranchModal();
+    syncBranchModalState();
+    const modalEl = document.getElementById("branchModal");
+    if (global.bootstrap?.Modal) {
+      global.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    } else {
+      modalEl.classList.add("show");
+      modalEl.style.display = "block";
+    }
+  }
+
+  function closeBranchModal() {
+    const modalEl = document.getElementById("branchModal");
+    if (!modalEl) return;
+    if (global.bootstrap?.Modal) {
+      global.bootstrap.Modal.getInstance(modalEl)?.hide();
+    } else {
+      modalEl.classList.remove("show");
+      modalEl.style.display = "none";
+    }
+  }
+
+  function syncBranchModalState() {
+    const selectedId = global.FreshBowlBranches.getSelectedId();
+    document.querySelectorAll("[data-branch-card]").forEach((card) => {
+      const id = card.getAttribute("data-branch-card");
+      const isSelected = id === selectedId;
+      card.classList.toggle("active", isSelected);
+      const btn = card.querySelector(".js-select-branch");
+      if (btn) {
+        const branch = global.FreshBowlBranches.getById(id);
+        btn.innerHTML = isSelected
+          ? `<i class="fa-solid fa-check me-2"></i>Selected: ${escapeHtml(branch.name)}`
+          : `Select ${escapeHtml(branch.name)}`;
+      }
+    });
+  }
+
+  function syncBranchUI() {
+    const branch = global.FreshBowlBranches.getSelected();
+    document.querySelectorAll(".js-branch-label").forEach((el) => {
+      el.textContent = branch ? branch.name : "Select Delivery Location";
+    });
+    document.querySelectorAll(".js-branch-btn").forEach((btn) => {
+      btn.classList.toggle("has-branch", Boolean(branch));
+    });
+    document.querySelectorAll("[data-branch-select-card]").forEach((card) => {
+      const id = card.getAttribute("data-branch-select-card");
+      const isSelected = Boolean(branch && branch.id === id);
+      card.classList.toggle("active", isSelected);
+      const actionBtn = card.querySelector(".js-branch-card-btn");
+      if (actionBtn) {
+        const b = global.FreshBowlBranches.getById(id);
+        actionBtn.innerHTML = isSelected
+          ? `<i class="fa-solid fa-check me-2"></i>Selected Branch`
+          : `Select ${escapeHtml(b.name)}`;
+      }
+    });
+    syncBranchModalState();
+    syncFloatingWhatsApp();
+  }
+
+  function syncCartUI() {
+    const count = global.FreshBowlCart.getTotalCount();
+    document.querySelectorAll(".cart-count-js").forEach((el) => {
+      el.textContent = String(count);
+      el.classList.toggle("has-items", count > 0);
+    });
+    syncStickyCartBar();
+  }
+
+  function ensureMobileBottomNav() {
+    if (document.getElementById("fbMobileNav")) return;
+    const page = getActivePage();
+    const nav = document.createElement("nav");
+    nav.id = "fbMobileNav";
+    nav.className = "fb-mobile-bottom-nav d-lg-none";
+    nav.setAttribute("aria-label", "Mobile quick navigation");
+    nav.innerHTML = `
+      <a href="index.html" class="fb-mobile-nav-item ${page === "index.html" || page === "" ? "active" : ""}">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="shop.html" class="fb-mobile-nav-item ${page === "shop.html" || page === "product-details.html" ? "active" : ""}">
+        <i class="fa-solid fa-bowl-food"></i>
+        <span>Menu</span>
+      </a>
+      <a href="cart.html" class="fb-mobile-nav-item ${page === "cart.html" || page === "checkout.html" ? "active" : ""}">
+        <span class="fb-mobile-cart-icon">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span class="cart-count cart-count-js">0</span>
+        </span>
+        <span>Cart</span>
+      </a>
+      <button type="button" class="fb-mobile-nav-item js-open-branch-modal">
+        <i class="fa-solid fa-location-dot"></i>
+        <span>Branches</span>
+      </button>`;
+    document.body.appendChild(nav);
+  }
+
+  function ensureFloatingWhatsApp() {
+    if (document.getElementById("fbFloatingWa")) return;
+    const btn = document.createElement("button");
+    btn.id = "fbFloatingWa";
+    btn.type = "button";
+    btn.className = "fb-floating-wa";
+    btn.setAttribute("aria-label", "Order or chat on WhatsApp");
+    btn.innerHTML = `<i class="fa-brands fa-whatsapp"></i><span class="fb-floating-wa-label">WhatsApp</span>`;
+    btn.addEventListener("click", () => {
+      const branch = global.FreshBowlBranches.getSelected();
+      if (!branch) {
+        openBranchModal();
+        showToast("Please select SR Nagar or Pragathi Nagar first.", "warning");
+        return;
+      }
+      global.open(branch.whatsappUrl, "_blank", "noopener,noreferrer");
+    });
+    document.body.appendChild(btn);
+  }
+
+  function syncFloatingWhatsApp() {
+    const btn = document.getElementById("fbFloatingWa");
+    if (!btn) return;
+    const branch = global.FreshBowlBranches.getSelected();
+    const label = btn.querySelector(".fb-floating-wa-label");
+    if (label) {
+      label.textContent = branch ? `WhatsApp (${branch.name})` : "Order on WhatsApp";
+    }
+    btn.title = branch
+      ? `Chat with Fresh Bowl ${branch.name} on WhatsApp`
+      : "Select a branch to message on WhatsApp";
+  }
+
+  function syncStickyCartBar() {
+    const page = getActivePage();
+    if (page === "cart.html" || page === "checkout.html") {
+      document.getElementById("fbStickyCart")?.remove();
+      document.body.classList.remove("has-sticky-cart");
+      return;
+    }
+
+    const summary = global.FreshBowlCart.getSummary();
+    let bar = document.getElementById("fbStickyCart");
+
+    if (!summary.totalQty) {
+      bar?.remove();
+      document.body.classList.remove("has-sticky-cart");
+      return;
+    }
+
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "fbStickyCart";
+      bar.className = "fb-sticky-cart";
+      document.body.appendChild(bar);
+    }
+
+    const rupees = global.FreshBowlProducts.formatRupees;
+    const itemLabel = summary.totalQty === 1 ? "1 Item" : `${summary.totalQty} Items`;
+    let priceLabel = "";
+
+    if (summary.branchSelected) {
+      priceLabel = rupees(summary.subtotal);
+    } else if (summary.hasVariablePrices) {
+      priceLabel =
+        summary.minSubtotal === summary.maxSubtotal
+          ? `Est. ${rupees(summary.minSubtotal)}`
+          : `Est. ${rupees(summary.minSubtotal)} – ${rupees(summary.maxSubtotal)}`;
+    } else {
+      priceLabel = rupees(summary.minSubtotal);
+    }
+
+    const warningNote = summary.hasUnavailable
+      ? `<span class="fb-sticky-warn"><i class="fa-solid fa-triangle-exclamation me-1"></i>Branch issue</span>`
+      : "";
+
+    bar.innerHTML = `
+      <div class="fb-sticky-cart-inner">
+        <div class="fb-sticky-cart-info">
+          <strong>${escapeHtml(itemLabel)} | ${escapeHtml(priceLabel)}</strong>
+          ${warningNote}
+        </div>
+        <a href="cart.html" class="btn btn-light-custom btn-sm fb-sticky-cart-btn">
+          View Cart <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+      </div>`;
+    document.body.classList.add("has-sticky-cart");
+  }
+
+  function renderProductCard(product, branchId) {
+    const available = global.FreshBowlProducts.isAvailable(product, branchId);
+    const priceDisplay = global.FreshBowlProducts.formatPriceDisplay(product, branchId);
+    const shortIngredients = global.FreshBowlProducts.getShortIngredients(product);
+    const branch = branchId ? global.FreshBowlBranches.getById(branchId) : null;
+    const isSrOnly =
+      !product.availability["pragathi-nagar"] && product.availability["sr-nagar"];
+
+    let badgeHtml = "";
+    if (!available && branch) {
+      badgeHtml = `<span class="badge-soft badge-unavailable">Unavailable at ${escapeHtml(branch.name)}</span>`;
+    } else if (isSrOnly) {
+      badgeHtml = `<span class="badge-soft badge-sronly">SR Nagar Only</span>`;
+    } else {
+      badgeHtml = `<span class="badge-soft">${escapeHtml(product.categoryLabel)}</span>`;
+    }
+
+    const primaryImg = escapeHtml(product.images[0]);
+    const secondaryImg = escapeHtml(product.images[1] || product.images[0]);
+
+    return `
+      <article class="product-card fb-product-card ${available ? "" : "is-unavailable"}" data-product-id="${escapeHtml(product.id)}">
+        <a href="product-details.html?id=${encodeURIComponent(product.id)}" class="product-media fb-product-media d-block">
+          ${badgeHtml}
+          <img src="${primaryImg}" alt="${escapeHtml(product.name)}" class="fb-img-primary" loading="lazy" />
+          <img src="${secondaryImg}" alt="${escapeHtml(product.name)} alternate view" class="fb-img-secondary" loading="lazy" />
+        </a>
+        <div class="product-info fb-product-info">
+          <span class="fb-product-cat">${escapeHtml(product.categoryLabel)}</span>
+          <h3>
+            <a href="product-details.html?id=${encodeURIComponent(product.id)}">${escapeHtml(product.name)}</a>
+          </h3>
+          <p class="fb-product-ingredients">${escapeHtml(shortIngredients)}</p>
+          <div class="fb-product-price-row">
+            <div class="price ${available ? "" : "price-muted"}">${escapeHtml(priceDisplay)}</div>
+          </div>
+          <div class="fb-card-controls">
+            <div class="qty-control qty-control-sm">
+              <button type="button" class="js-card-qty-minus" aria-label="Decrease quantity of ${escapeHtml(product.name)}" ${available ? "" : "disabled"}>−</button>
+              <input type="text" inputmode="numeric" value="1" class="js-card-qty-input" aria-label="Quantity for ${escapeHtml(product.name)}" ${available ? "" : "disabled"} />
+              <button type="button" class="js-card-qty-plus" aria-label="Increase quantity of ${escapeHtml(product.name)}" ${available ? "" : "disabled"}>+</button>
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary-custom btn-sm fb-add-btn js-add-to-cart"
+              data-product-id="${escapeHtml(product.id)}"
+              ${available ? "" : "disabled"}
+            >
+              ${
+                available
+                  ? '<i class="fa-solid fa-bag-shopping me-1"></i>Add to Cart'
+                  : "Not Listed"
+              }
+            </button>
+          </div>
+          <div class="fb-card-links">
+            <a href="product-details.html?id=${encodeURIComponent(product.id)}" class="fb-details-link">View Details</a>
+            <a href="cart.html" class="fb-view-cart-inline d-none js-inline-view-cart">View Cart <i class="fa-solid fa-arrow-right ms-1"></i></a>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function handleGlobalClicks() {
+    document.addEventListener("click", (event) => {
+      const openBranchTrigger = event.target.closest(".js-open-branch-modal");
+      if (openBranchTrigger) {
+        event.preventDefault();
+        openBranchModal();
+        return;
+      }
+
+      const selectBranchBtn = event.target.closest(".js-select-branch");
+      if (selectBranchBtn) {
+        const branchId = selectBranchBtn.getAttribute("data-branch-id");
+        const branch = global.FreshBowlBranches.setSelected(branchId);
+        if (branch) {
+          closeBranchModal();
+          showToast(`Delivery location set to ${branch.name}.`, "success");
+        }
+        return;
+      }
+
+      const cardMinus = event.target.closest(".js-card-qty-minus");
+      if (cardMinus) {
+        const input = cardMinus.parentElement?.querySelector(".js-card-qty-input");
+        if (input) {
+          input.value = String(Math.max(1, (parseInt(input.value, 10) || 1) - 1));
+        }
+        return;
+      }
+
+      const cardPlus = event.target.closest(".js-card-qty-plus");
+      if (cardPlus) {
+        const input = cardPlus.parentElement?.querySelector(".js-card-qty-input");
+        if (input) {
+          input.value = String(Math.min(99, (parseInt(input.value, 10) || 1) + 1));
+        }
+        return;
+      }
+
+      const addBtn = event.target.closest(".js-add-to-cart");
+      if (addBtn) {
+        const productId = addBtn.getAttribute("data-product-id");
+        const card = addBtn.closest(".fb-product-card");
+        const qtyInput =
+          card?.querySelector(".js-card-qty-input") ||
+          document.getElementById("productQty");
+        const qty = Math.max(1, Math.min(99, parseInt(qtyInput?.value || "1", 10) || 1));
+
+        const result = global.FreshBowlCart.addItem(productId, qty);
+        if (!result.ok) {
+          showToast(result.message, "warning");
+          return;
+        }
+
+        showToast(`Added ${qty} × ${result.product.name} to cart.`, "success");
+
+        if (!addBtn.dataset.originalHtml) {
+          addBtn.dataset.originalHtml = addBtn.innerHTML;
+        }
+        addBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i>Added';
+        addBtn.classList.add("is-added");
+
+        const inlineCartLink = card?.querySelector(".js-inline-view-cart");
+        if (inlineCartLink) {
+          inlineCartLink.classList.remove("d-none");
+        }
+        const detailViewCart = document.getElementById("detailViewCartLink");
+        if (detailViewCart && addBtn.id === "detailAddToCart") {
+          detailViewCart.classList.remove("d-none");
+        }
+
+        setTimeout(() => {
+          if (addBtn.dataset.originalHtml) {
+            addBtn.innerHTML = addBtn.dataset.originalHtml;
+            addBtn.classList.remove("is-added");
+          }
+        }, 1400);
+      }
+    });
+
+    document.addEventListener("change", (event) => {
+      const qtyInput = event.target.closest(".js-card-qty-input");
+      if (qtyInput) {
+        const val = parseInt(qtyInput.value, 10);
+        qtyInput.value = String(Number.isFinite(val) && val >= 1 ? Math.min(99, val) : 1);
+      }
+    });
+  }
+
+  function initSharedUI() {
+    ensureBranchModal();
+    ensureMobileBottomNav();
+    ensureFloatingWhatsApp();
+    syncBranchUI();
+    syncCartUI();
+    handleGlobalClicks();
+
+    global.addEventListener("freshbowl:branch-changed", () => {
+      syncBranchUI();
+      syncStickyCartBar();
+    });
+
+    global.addEventListener("freshbowl:cart-changed", () => {
+      syncCartUI();
+    });
+  }
+
+  global.FreshBowlUI = {
+    escapeHtml,
+    showToast,
+    openBranchModal,
+    closeBranchModal,
+    syncBranchUI,
+    syncCartUI,
+    renderProductCard,
+    initSharedUI
+  };
+})(window);

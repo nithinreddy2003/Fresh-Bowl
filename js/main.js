@@ -1,0 +1,637 @@
+/**
+ * Fresh Bowl™ — Page Initializers & Interactive Controllers
+ * Handles Home, Menu (shop.html), Product Details, Cart, Contact, and global interactions.
+ */
+(function (global) {
+  "use strict";
+
+  function initPreloaderAndReveal() {
+    const preloader = document.getElementById("preloader");
+    if (preloader) {
+      const hidePreloader = () => preloader.classList.add("loaded");
+      if (document.readyState === "complete") {
+        setTimeout(hidePreloader, 150);
+      } else {
+        global.addEventListener("load", () => setTimeout(hidePreloader, 180));
+      }
+    }
+
+    const backTop = document.getElementById("backToTop");
+    if (backTop) {
+      const toggleBackTop = () =>
+        backTop.classList.toggle("show", global.scrollY > 450);
+      global.addEventListener("scroll", toggleBackTop, { passive: true });
+      toggleBackTop();
+      backTop.addEventListener("click", () =>
+        global.scrollTo({ top: 0, behavior: "smooth" })
+      );
+    }
+
+    const reveals = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in global && reveals.length) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08 }
+      );
+      reveals.forEach((el) => observer.observe(el));
+    } else {
+      reveals.forEach((el) => el.classList.add("visible"));
+    }
+  }
+
+  function initHomePage() {
+    const grid = document.getElementById("homeMenuGrid");
+    if (!grid) return;
+
+    const render = () => {
+      const branchId = global.FreshBowlBranches.getSelectedId();
+      const products = global.FreshBowlProducts.getAll();
+      grid.innerHTML = products
+        .map(
+          (p) =>
+            `<div class="col-12 col-sm-6 col-lg-4 col-xl-3">${global.FreshBowlUI.renderProductCard(p, branchId)}</div>`
+        )
+        .join("");
+    };
+
+    render();
+    global.addEventListener("freshbowl:branch-changed", render);
+  }
+
+  function initMenuPage() {
+    const grid = document.getElementById("menuProductGrid");
+    if (!grid) return;
+
+    const searchInput = document.getElementById("menuSearchInput");
+    const sortSelect = document.getElementById("menuSortSelect");
+    const categoryButtons = document.querySelectorAll("[data-category-filter]");
+    const resultsCount = document.getElementById("menuResultsCount");
+    const emptyState = document.getElementById("menuEmptyState");
+    const clearBtn = document.getElementById("menuClearFiltersBtn");
+
+    const params = new URLSearchParams(global.location.search);
+    let activeCategory = params.get("category") || "all";
+    const validCategories = new Set(
+      global.FreshBowlProducts.getCategories().map((c) => c.id)
+    );
+    if (!validCategories.has(activeCategory)) activeCategory = "all";
+
+    let searchTerm = "";
+    let sortMode = "default";
+
+    function syncCategoryButtons() {
+      categoryButtons.forEach((btn) => {
+        const cat = btn.getAttribute("data-category-filter");
+        btn.classList.toggle("active", cat === activeCategory);
+      });
+    }
+
+    function renderMenu() {
+      const branchId = global.FreshBowlBranches.getSelectedId();
+      let list = global.FreshBowlProducts.getAll();
+
+      if (activeCategory !== "all") {
+        list = list.filter((p) => p.category === activeCategory);
+      }
+
+      if (searchTerm.trim()) {
+        const q = searchTerm.trim().toLowerCase();
+        list = list.filter((p) => {
+          const hay = `${p.name} ${p.categoryLabel} ${p.ingredients.join(" ")}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      if (sortMode === "price-asc") {
+        list.sort(
+          (a, b) =>
+            global.FreshBowlProducts.getMinPrice(a, branchId) -
+            global.FreshBowlProducts.getMinPrice(b, branchId)
+        );
+      } else if (sortMode === "price-desc") {
+        list.sort(
+          (a, b) =>
+            global.FreshBowlProducts.getMinPrice(b, branchId) -
+            global.FreshBowlProducts.getMinPrice(a, branchId)
+        );
+      } else if (sortMode === "name-asc") {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      if (resultsCount) {
+        resultsCount.textContent =
+          list.length === 1 ? "1 item" : `${list.length} items`;
+      }
+
+      if (!list.length) {
+        grid.innerHTML = "";
+        emptyState?.classList.remove("d-none");
+      } else {
+        emptyState?.classList.add("d-none");
+        grid.innerHTML = list
+          .map(
+            (p) =>
+              `<div class="col-12 col-sm-6 col-lg-4 col-xl-3">${global.FreshBowlUI.renderProductCard(p, branchId)}</div>`
+          )
+          .join("");
+      }
+    }
+
+    categoryButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.getAttribute("data-category-filter") || "all";
+        syncCategoryButtons();
+        renderMenu();
+      });
+    });
+
+    searchInput?.addEventListener("input", () => {
+      searchTerm = searchInput.value;
+      renderMenu();
+    });
+
+    sortSelect?.addEventListener("change", () => {
+      sortMode = sortSelect.value;
+      renderMenu();
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      activeCategory = "all";
+      searchTerm = "";
+      sortMode = "default";
+      if (searchInput) searchInput.value = "";
+      if (sortSelect) sortSelect.value = "default";
+      syncCategoryButtons();
+      renderMenu();
+    });
+
+    syncCategoryButtons();
+    renderMenu();
+    global.addEventListener("freshbowl:branch-changed", renderMenu);
+  }
+
+  function initProductDetailsPage() {
+    const detailRoot = document.getElementById("productDetailRoot");
+    if (!detailRoot) return;
+
+    const notFoundWrap = document.getElementById("productNotFound");
+    const params = new URLSearchParams(global.location.search);
+    const productId = params.get("id");
+    const product = global.FreshBowlProducts.getById(productId);
+
+    if (!product) {
+      detailRoot.classList.add("d-none");
+      notFoundWrap?.classList.remove("d-none");
+      document.title = "Item Not Found | Fresh Bowl™";
+      return;
+    }
+
+    const escapeHtml = global.FreshBowlUI.escapeHtml;
+    document.title = `${product.name} | Fresh Bowl™`;
+
+    const breadcrumbName = document.getElementById("detailBreadcrumbName");
+    const breadcrumbCat = document.getElementById("detailBreadcrumbCategory");
+    const categoryEl = document.getElementById("detailCategory");
+    const titleEl = document.getElementById("detailTitle");
+    const descEl = document.getElementById("detailDescription");
+    const mainImg = document.getElementById("mainProductImage");
+    const thumbsWrap = document.getElementById("detailThumbs");
+    const ingredientsWrap = document.getElementById("detailIngredients");
+    const allergenWrap = document.getElementById("detailAllergens");
+    const branchPricingWrap = document.getElementById("detailBranchPricing");
+    const relatedGrid = document.getElementById("relatedProductsGrid");
+    const qtyInput = document.getElementById("productQty");
+    const qtyMinus = document.getElementById("detailQtyMinus");
+    const qtyPlus = document.getElementById("detailQtyPlus");
+    const addToCartBtn = document.getElementById("detailAddToCart");
+    const buyNowBtn = document.getElementById("detailBuyNow");
+
+    if (breadcrumbName) breadcrumbName.textContent = product.name;
+    if (breadcrumbCat) {
+      breadcrumbCat.textContent = product.categoryLabel;
+      breadcrumbCat.href = `shop.html?category=${encodeURIComponent(product.category)}`;
+    }
+    if (categoryEl) categoryEl.textContent = product.categoryLabel;
+    if (titleEl) titleEl.textContent = product.name;
+    if (descEl) descEl.textContent = product.description;
+
+    if (mainImg) {
+      mainImg.src = product.images[0];
+      mainImg.alt = product.name;
+    }
+
+    if (thumbsWrap) {
+      thumbsWrap.innerHTML = product.images
+        .map(
+          (imgSrc, index) => `
+          <button type="button" class="product-thumb ${index === 0 ? "active" : ""}" data-detail-image="${escapeHtml(imgSrc)}" aria-label="View ${escapeHtml(product.name)} image ${index + 1}">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.name)} view ${index + 1}" />
+          </button>`
+        )
+        .join("");
+
+      thumbsWrap.addEventListener("click", (event) => {
+        const thumb = event.target.closest("[data-detail-image]");
+        if (!thumb || !mainImg) return;
+        mainImg.src = thumb.getAttribute("data-detail-image");
+        thumbsWrap
+          .querySelectorAll(".product-thumb")
+          .forEach((btn) => btn.classList.remove("active"));
+        thumb.classList.add("active");
+      });
+    }
+
+    if (ingredientsWrap) {
+      ingredientsWrap.innerHTML = product.ingredients
+        .map(
+          (ing) =>
+            `<li><i class="fa-solid fa-check text-success me-2"></i>${escapeHtml(ing)}</li>`
+        )
+        .join("");
+    }
+
+    if (allergenWrap) {
+      if (product.allergens.length) {
+        allergenWrap.textContent = `Contains: ${product.allergens.join(", ")}. Prepared in a kitchen that also handles milk, peanuts, tree nuts, wheat, and eggs.`;
+      } else {
+        allergenWrap.textContent =
+          "Prepared in a kitchen that handles milk, peanuts, tree nuts, wheat, and eggs.";
+      }
+    }
+
+    if (branchPricingWrap) {
+      const branches = global.FreshBowlBranches.getAll();
+      branchPricingWrap.innerHTML = branches
+        .map((b) => {
+          const available = global.FreshBowlProducts.isAvailable(product, b.id);
+          const price = available
+            ? global.FreshBowlProducts.formatRupees(
+                global.FreshBowlProducts.getBranchPrice(product, b.id)
+              ) + (product.unitLabel ? ` ${product.unitLabel}` : "")
+            : "Not listed";
+          return `<div><span>${escapeHtml(b.name)} Branch</span><strong>${escapeHtml(price)}</strong></div>`;
+        })
+        .join("");
+    }
+
+    if (addToCartBtn) {
+      addToCartBtn.setAttribute("data-product-id", product.id);
+    }
+
+    qtyMinus?.addEventListener("click", () => {
+      if (qtyInput) {
+        qtyInput.value = String(Math.max(1, (parseInt(qtyInput.value, 10) || 1) - 1));
+      }
+    });
+    qtyPlus?.addEventListener("click", () => {
+      if (qtyInput) {
+        qtyInput.value = String(Math.min(99, (parseInt(qtyInput.value, 10) || 1) + 1));
+      }
+    });
+    qtyInput?.addEventListener("change", () => {
+      const val = parseInt(qtyInput.value, 10);
+      qtyInput.value = String(Number.isFinite(val) && val >= 1 ? Math.min(99, val) : 1);
+    });
+
+    buyNowBtn?.addEventListener("click", () => {
+      const qty = Math.max(1, Math.min(99, parseInt(qtyInput?.value || "1", 10) || 1));
+      const result = global.FreshBowlCart.addItem(product.id, qty);
+      if (!result.ok) {
+        global.FreshBowlUI.showToast(result.message, "warning");
+        return;
+      }
+      global.location.href = "checkout.html";
+    });
+
+    function syncBranchDetailState() {
+      const branchId = global.FreshBowlBranches.getSelectedId();
+      const branch = branchId ? global.FreshBowlBranches.getById(branchId) : null;
+      const available = global.FreshBowlProducts.isAvailable(product, branchId);
+      const priceEl = document.getElementById("detailPrice");
+      const availBadge = document.getElementById("detailAvailability");
+
+      if (priceEl) {
+        priceEl.textContent = global.FreshBowlProducts.formatPriceDisplay(
+          product,
+          branchId
+        );
+      }
+
+      if (availBadge) {
+        if (!branch) {
+          availBadge.className = "fb-avail-pill";
+          availBadge.innerHTML =
+            product.availability["pragathi-nagar"]
+              ? '<i class="fa-solid fa-store me-1"></i>Available at SR Nagar & Pragathi Nagar'
+              : '<i class="fa-solid fa-circle-info me-1"></i>Available at SR Nagar branch only';
+        } else if (available) {
+          availBadge.className = "fb-avail-pill is-available";
+          availBadge.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i>Available at ${escapeHtml(branch.name)}`;
+        } else {
+          availBadge.className = "fb-avail-pill is-unavailable";
+          availBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i>Currently not listed at ${escapeHtml(branch.name)} — select SR Nagar to order`;
+        }
+      }
+
+      if (addToCartBtn) addToCartBtn.disabled = !available;
+      if (buyNowBtn) buyNowBtn.disabled = !available;
+      if (qtyInput) qtyInput.disabled = !available;
+      if (qtyMinus) qtyMinus.disabled = !available;
+      if (qtyPlus) qtyPlus.disabled = !available;
+
+      if (relatedGrid) {
+        const related = global.FreshBowlProducts.getRelated(product.id, 3);
+        relatedGrid.innerHTML = related
+          .map(
+            (p) =>
+              `<div class="col-12 col-sm-6 col-lg-4">${global.FreshBowlUI.renderProductCard(p, branchId)}</div>`
+          )
+          .join("");
+      }
+    }
+
+    syncBranchDetailState();
+    global.addEventListener("freshbowl:branch-changed", syncBranchDetailState);
+  }
+
+  function initCartPage() {
+    const wrap = document.getElementById("cartTableWrap");
+    if (!wrap) return;
+
+    const escapeHtml = global.FreshBowlUI.escapeHtml;
+    const rupees = global.FreshBowlProducts.formatRupees;
+
+    function renderCart() {
+      const summary = global.FreshBowlCart.getSummary();
+      const clearBtn = document.getElementById("clearCartBtn");
+      const branchTextEl = document.getElementById("cartSelectedBranch");
+      const totalQtyEl = document.getElementById("cartTotalQty");
+      const subtotalEl = document.getElementById("cartSubtotal");
+      const deliveryEl = document.getElementById("cartDelivery");
+      const totalEl = document.getElementById("cartTotal");
+      const checkoutLink = document.getElementById("checkoutLink");
+      const branchWarning = document.getElementById("cartAvailabilityAlert");
+      const estimateHint = document.getElementById("cartEstimateNote");
+
+      if (!summary.items.length) {
+        wrap.innerHTML = `
+          <div class="empty-cart">
+            <i class="fa-solid fa-bowl-food"></i>
+            <h3>Your cart is empty</h3>
+            <p>Explore our fresh oats bowls, nutri sandwiches, Ragi Java, and boiled eggs.</p>
+            <a href="shop.html" class="btn btn-primary-custom">Explore Our Menu</a>
+          </div>`;
+        clearBtn?.classList.add("d-none");
+        branchWarning?.classList.add("d-none");
+        estimateHint?.classList.add("d-none");
+        if (branchTextEl) {
+          branchTextEl.textContent = summary.branch
+            ? summary.branch.name
+            : "Not selected";
+        }
+        if (totalQtyEl) totalQtyEl.textContent = "0";
+        if (subtotalEl) subtotalEl.textContent = rupees(0);
+        if (deliveryEl) deliveryEl.textContent = "Free within 3 km of branch";
+        if (totalEl) totalEl.textContent = rupees(0);
+        if (checkoutLink) {
+          checkoutLink.classList.add("disabled");
+          checkoutLink.setAttribute("aria-disabled", "true");
+        }
+        return;
+      }
+
+      clearBtn?.classList.remove("d-none");
+
+      if (branchWarning) {
+        if (summary.hasUnavailable && summary.branch) {
+          const names = summary.unavailableItems.map((i) => i.product.name).join(", ");
+          const firstId = summary.unavailableItems[0].id;
+          branchWarning.classList.remove("d-none");
+          branchWarning.innerHTML = `
+            <div class="d-flex flex-column gap-2">
+              <div>
+                <strong><i class="fa-solid fa-triangle-exclamation me-2"></i>Item Unavailable at ${escapeHtml(summary.branch.name)}</strong>
+                <p class="mb-0 mt-1">${escapeHtml(names)} is currently not listed at our ${escapeHtml(summary.branch.name)} branch. Please remove this item or select SR Nagar to continue.</p>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-danger" data-remove-cart="${escapeHtml(firstId)}">Remove ${escapeHtml(names)}</button>
+                <button type="button" class="btn btn-sm btn-primary-custom js-select-branch" data-branch-id="sr-nagar">Switch to SR Nagar</button>
+              </div>
+            </div>`;
+        } else {
+          branchWarning.classList.add("d-none");
+          branchWarning.innerHTML = "";
+        }
+      }
+
+      wrap.innerHTML = `
+        <div class="table-responsive">
+          <table class="table cart-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${summary.items
+                .map((item) => {
+                  let unitPriceText = "";
+                  let subtotalText = "";
+                  if (summary.branchSelected) {
+                    if (!item.available) {
+                      unitPriceText = `Not listed at ${summary.branch.name}`;
+                      subtotalText = "Unavailable";
+                    } else {
+                      unitPriceText = rupees(item.unitPrice);
+                      subtotalText = rupees(item.subtotal);
+                    }
+                  } else if (item.unitPrice !== null) {
+                    unitPriceText = rupees(item.unitPrice);
+                    subtotalText = rupees(item.subtotal);
+                  } else {
+                    unitPriceText = `${rupees(item.minPrice)} – ${rupees(item.maxPrice)}`;
+                    subtotalText = `${rupees(item.minSubtotal)} – ${rupees(item.maxSubtotal)} (est.)`;
+                  }
+
+                  return `
+                    <tr class="${item.available ? "" : "table-warning"}">
+                      <td>
+                        <div class="cart-product">
+                          <img src="${escapeHtml(item.product.images[0])}" alt="${escapeHtml(item.product.name)}" />
+                          <div>
+                            <small>${escapeHtml(item.product.categoryLabel)}</small>
+                            <strong><a href="product-details.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.product.name)}</a></strong>
+                            ${!item.available ? `<span class="text-danger small d-block">Unavailable at ${escapeHtml(summary.branch.name)}</span>` : ""}
+                          </div>
+                        </div>
+                      </td>
+                      <td>${escapeHtml(unitPriceText)}</td>
+                      <td>
+                        <div class="qty-control qty-control-sm">
+                          <button type="button" data-cart-minus="${escapeHtml(item.id)}" aria-label="Decrease quantity">−</button>
+                          <input type="text" inputmode="numeric" value="${item.qty}" data-cart-qty="${escapeHtml(item.id)}" aria-label="Quantity for ${escapeHtml(item.product.name)}" />
+                          <button type="button" data-cart-plus="${escapeHtml(item.id)}" aria-label="Increase quantity">+</button>
+                        </div>
+                      </td>
+                      <td><strong>${escapeHtml(subtotalText)}</strong></td>
+                      <td>
+                        <button class="remove-item" type="button" data-remove-cart="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.product.name)}">
+                          <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                      </td>
+                    </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>`;
+
+      if (branchTextEl) {
+        branchTextEl.textContent = summary.branch
+          ? summary.branch.name
+          : "Select Delivery Location";
+      }
+      if (totalQtyEl) totalQtyEl.textContent = String(summary.totalQty);
+
+      if (summary.branchSelected) {
+        if (subtotalEl) subtotalEl.textContent = rupees(summary.subtotal);
+        if (deliveryEl) {
+          deliveryEl.textContent = `Free within 3 km of ${summary.branch.name}`;
+        }
+        if (totalEl) totalEl.textContent = rupees(summary.subtotal);
+        estimateHint?.classList.add("d-none");
+      } else {
+        const displayRange =
+          summary.minSubtotal === summary.maxSubtotal
+            ? rupees(summary.minSubtotal)
+            : `${rupees(summary.minSubtotal)} – ${rupees(summary.maxSubtotal)} (est.)`;
+        if (subtotalEl) subtotalEl.textContent = displayRange;
+        if (deliveryEl) deliveryEl.textContent = "Confirmed after branch selection";
+        if (totalEl) totalEl.textContent = displayRange;
+        if (estimateHint) {
+          estimateHint.classList.toggle("d-none", !summary.hasVariablePrices);
+        }
+      }
+
+      if (checkoutLink) {
+        const blocked = summary.hasUnavailable;
+        checkoutLink.classList.toggle("disabled", blocked);
+        checkoutLink.setAttribute("aria-disabled", blocked ? "true" : "false");
+      }
+    }
+
+    document.addEventListener("click", (event) => {
+      const minus = event.target.closest("[data-cart-minus]");
+      const plus = event.target.closest("[data-cart-plus]");
+      const remove = event.target.closest("[data-remove-cart]");
+      if (minus) {
+        global.FreshBowlCart.changeQty(minus.getAttribute("data-cart-minus"), -1);
+      } else if (plus) {
+        global.FreshBowlCart.changeQty(plus.getAttribute("data-cart-plus"), 1);
+      } else if (remove) {
+        global.FreshBowlCart.removeItem(remove.getAttribute("data-remove-cart"));
+        global.FreshBowlUI.showToast("Item removed from cart.", "success");
+      }
+    });
+
+    document.addEventListener("change", (event) => {
+      const input = event.target.closest("[data-cart-qty]");
+      if (!input) return;
+      const id = input.getAttribute("data-cart-qty");
+      const val = parseInt(input.value, 10);
+      global.FreshBowlCart.setQty(id, Number.isFinite(val) ? val : 1);
+    });
+
+    document.getElementById("clearCartBtn")?.addEventListener("click", () => {
+      global.FreshBowlCart.clear();
+      global.FreshBowlUI.showToast("Shopping cart cleared.", "success");
+    });
+
+    renderCart();
+    global.addEventListener("freshbowl:cart-changed", renderCart);
+    global.addEventListener("freshbowl:branch-changed", renderCart);
+  }
+
+  function initContactPage() {
+    const form = document.getElementById("contactWhatsAppForm");
+    if (!form) return;
+
+    const branchSelect = document.getElementById("contactBranch");
+    const nameInput = document.getElementById("contactName");
+    const mobileInput = document.getElementById("contactMobile");
+    const msgInput = document.getElementById("contactMessage");
+
+    const prefillBranch = () => {
+      const selected = global.FreshBowlBranches.getSelectedId();
+      if (selected && branchSelect && !branchSelect.value) {
+        branchSelect.value = selected;
+      }
+    };
+    prefillBranch();
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      let valid = true;
+
+      [branchSelect, nameInput, msgInput].forEach((el) =>
+        el?.classList.remove("is-invalid")
+      );
+
+      if (!branchSelect?.value || !global.FreshBowlBranches.getById(branchSelect.value)) {
+        branchSelect?.classList.add("is-invalid");
+        valid = false;
+      }
+      if (!nameInput?.value.trim()) {
+        nameInput?.classList.add("is-invalid");
+        valid = false;
+      }
+      if (!msgInput?.value.trim()) {
+        msgInput?.classList.add("is-invalid");
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      const url = global.FreshBowlWhatsApp.getEnquiryWhatsAppUrl({
+        branchId: branchSelect.value,
+        name: nameInput.value,
+        mobile: mobileInput?.value || "",
+        message: msgInput.value
+      });
+
+      if (!url) return;
+
+      const notice = document.getElementById("contactSuccessNotice");
+      const link = document.getElementById("contactWhatsAppLink");
+      if (link) link.href = url;
+      notice?.classList.remove("d-none");
+
+      const popup = global.open(url, "_blank", "noopener,noreferrer");
+      if (!popup) {
+        global.location.href = url;
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initPreloaderAndReveal();
+    global.FreshBowlUI?.initSharedUI();
+    initHomePage();
+    initMenuPage();
+    initProductDetailsPage();
+    initCartPage();
+    global.FreshBowlCheckout?.initCheckoutPage();
+    initContactPage();
+  });
+})(window);
