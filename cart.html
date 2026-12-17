@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
   </head>
-  <body>
+  <body class="page-cart">
     <div id="preloader" aria-hidden="true">
       <img src="img/icons/fresh-bowl-logo.webp" alt="Fresh Bowl logo" class="preloader-logo" />
       <p>Fresh Bowl™</p>
@@ -70,11 +70,11 @@
     </header>
 
     <main>
-      <section class="page-hero">
+      <section class="page-hero cart-page-hero">
         <div class="container">
-          <span class="eyebrow">Your Order Bag</span>
+          <span class="eyebrow d-none d-md-inline-flex">Your Order Bag</span>
           <h1>Shopping Cart</h1>
-          <p>Review your items, adjust quantities, choose your delivery branch, and proceed to checkout.</p>
+          <p class="d-none d-md-block">Review your items, adjust quantities, choose your delivery branch, and proceed to checkout.</p>
         </div>
       </section>
 
@@ -200,8 +200,8 @@
         <span id="cartStickyMeta" class="fb-cart-sticky-meta">0 Items</span>
         <strong id="cartStickyTotal">₹0</strong>
       </div>
-      <a id="cartStickyCheckoutBtn" href="checkout.html" class="btn btn-primary-custom btn-sm">
-        Proceed to Checkout <i class="fa-solid fa-arrow-right ms-1"></i>
+      <a id="cartStickyCheckoutBtn" href="checkout.html" class="btn btn-primary-custom btn-sm fb-cart-sticky-btn">
+        Checkout <i class="fa-solid fa-arrow-right ms-1"></i>
       </a>
     </div>
 

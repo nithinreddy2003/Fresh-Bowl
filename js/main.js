@@ -489,18 +489,18 @@
           let subtotalText = "";
           if (summary.branchSelected) {
             if (!item.available) {
-              unitPriceText = `Not listed at ${summary.branch.name}`;
-              subtotalText = "Unavailable";
+              unitPriceText = "Unavailable";
+              subtotalText = "—";
             } else {
-              unitPriceText = `${rupees(item.unitPrice)} each`;
+              unitPriceText = rupees(item.unitPrice);
               subtotalText = rupees(item.subtotal);
             }
           } else if (item.unitPrice !== null) {
-            unitPriceText = `${rupees(item.unitPrice)} each`;
+            unitPriceText = rupees(item.unitPrice);
             subtotalText = rupees(item.subtotal);
           } else {
-            unitPriceText = `${rupees(item.minPrice)} – ${rupees(item.maxPrice)} each`;
-            subtotalText = `${rupees(item.minSubtotal)} – ${rupees(item.maxSubtotal)} (est.)`;
+            unitPriceText = `${rupees(item.minPrice)}–${rupees(item.maxPrice)}`;
+            subtotalText = `${rupees(item.minSubtotal)}–${rupees(item.maxSubtotal)}`;
           }
 
           const detailHref = `product-details.html?id=${encodeURIComponent(item.id)}`;
@@ -516,9 +516,9 @@
                     <i class="fa-solid fa-trash-can"></i>
                   </button>
                 </div>
-                <div class="fb-cart-mobile-unit">${escapeHtml(unitPriceText)}</div>
                 <div class="fb-cart-mobile-bottom">
-                  <div class="qty-control qty-control-sm">
+                  <span class="fb-cart-mobile-unit">${escapeHtml(unitPriceText)}</span>
+                  <div class="fb-cart-qty-inline">
                     <button type="button" data-cart-minus="${escapeHtml(item.id)}" aria-label="Decrease quantity of ${escapeHtml(item.product.name)}">−</button>
                     <input type="text" inputmode="numeric" value="${item.qty}" data-cart-qty="${escapeHtml(item.id)}" aria-label="Quantity for ${escapeHtml(item.product.name)}" />
                     <button type="button" data-cart-plus="${escapeHtml(item.id)}" aria-label="Increase quantity of ${escapeHtml(item.product.name)}">+</button>

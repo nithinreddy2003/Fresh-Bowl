@@ -7,9 +7,12 @@
     padding-bottom: 66px;
   }
 
-  body.has-sticky-cart,
+  body.has-sticky-cart {
+    padding-bottom: 124px;
+  }
+
   body.has-cart-sticky {
-    padding-bottom: 128px;
+    padding-bottom: 112px;
   }
 
   .hero-grid,
@@ -73,6 +76,34 @@
 
   .page-hero {
     padding: 32px 0 28px;
+  }
+
+  .cart-page-hero {
+    padding: 12px 0 6px;
+    background: var(--fb-cream);
+    border-bottom: 0;
+  }
+
+  .cart-page-hero h1 {
+    font-size: 22px;
+    margin: 0;
+  }
+
+  body.page-cart .cart-section {
+    padding: 4px 0 64px;
+  }
+
+  body.page-cart .cart-table-wrap {
+    border-radius: 12px;
+  }
+
+  body.page-cart .cart-summary {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  body.page-cart .fb-floating-wa {
+    display: none !important;
   }
 
   .shop-section {
@@ -164,6 +195,23 @@
 }
 
 @media (max-width: 359.98px) {
+  .fb-cart-mobile-thumb {
+    width: 52px;
+    height: 52px;
+  }
+
+  .fb-cart-mobile-title {
+    font-size: 13px;
+  }
+
+  .fb-cart-qty-inline button {
+    width: 24px;
+  }
+
+  .fb-cart-qty-inline input {
+    width: 22px;
+  }
+
   .menu-header-copy h1 {
     font-size: 21px;
   }
