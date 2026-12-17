@@ -175,8 +175,8 @@
       categoryLabel: "Healthy Drinks",
       unitLabel: "",
       prices: {
-        "sr-nagar": 30,
-        "pragathi-nagar": 30
+        "sr-nagar": 29,
+        "pragathi-nagar": 29
       },
       availability: {
         "sr-nagar": true,

@@ -28,7 +28,7 @@ Fresh Bowl™ is a static, mobile-first healthy food ordering website with centr
 | Chocolate Oats Bowl | Healthy Bowls | ₹129 | ₹129 |
 | High Protein Oats Bowl | Healthy Bowls | ₹139 | ₹139 |
 | Nutri Sandwich | Healthy Snacks | ₹69 | ₹69 |
-| Ragi Java | Healthy Drinks | ₹30 | ₹30 |
+| Ragi Java | Healthy Drinks | ₹29 | ₹29 |
 | Boiled Egg | Healthy Snacks | ₹15 each | ₹15 each |
 
 ---
