@@ -98,7 +98,7 @@
             <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body pt-2">
-            <p class="text-muted mb-4">Choose your nearest Fresh Bowl branch for accurate menu pricing, availability, and free home delivery within 3 km on orders of ₹100 or more.</p>
+            <p class="text-muted mb-4">Choose your nearest Fresh Bowl branch for accurate menu pricing, availability, and free home delivery within 3 km (minimum purchase ₹100).</p>
             <div class="row g-3">${cardsHtml}</div>
           </div>
         </div>

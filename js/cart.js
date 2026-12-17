@@ -10,9 +10,9 @@
 
   function getDeliveryPolicyMessage(subtotal) {
     if (Number(subtotal) >= FREE_DELIVERY_MIN_ORDER) {
-      return "Eligible for free delivery within 3 KM, subject to location confirmation.";
+      return "Eligible for free delivery within 3 KM (minimum purchase ₹100 met), subject to location confirmation.";
     }
-    return "Free delivery on orders of ₹100 or more. Delivery arrangements for this order will be confirmed on WhatsApp.";
+    return "Free delivery within 3 KM requires a minimum purchase of ₹100. Orders below ₹100 are still accepted — delivery arrangements will be confirmed on WhatsApp.";
   }
 
   function sanitizeCart(raw) {

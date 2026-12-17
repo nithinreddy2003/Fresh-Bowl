@@ -14,12 +14,12 @@
     const minOrder = global.FreshBowlCart?.FREE_DELIVERY_MIN_ORDER || 100;
     if (Number(subtotal) >= minOrder) {
       return {
-        deliveryText: "Delivery: Free within 3 KM, subject to location confirmation.",
+        deliveryText: "Delivery: Free within 3 KM (minimum purchase ₹100 met), subject to location confirmation.",
         totalText: `*Estimated Total: ${rupees(subtotal)}*`
       };
     }
     return {
-      deliveryText: "Delivery: To be discussed and confirmed through WhatsApp.",
+      deliveryText: "Delivery: Order below ₹100 minimum purchase for free delivery — delivery arrangements to be confirmed through WhatsApp.",
       totalText: `*Estimated Total: ${rupees(subtotal)} (subject to branch confirmation)*`
     };
   }

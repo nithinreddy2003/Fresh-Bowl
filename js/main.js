@@ -441,6 +441,8 @@
         clearBtn?.classList.add("d-none");
         branchWarning?.classList.add("d-none");
         estimateHint?.classList.add("d-none");
+        document.getElementById("cartStickyCheckoutBar")?.classList.add("d-none");
+        document.body.classList.remove("has-cart-sticky");
         if (branchTextEl) {
           branchTextEl.textContent = summary.branch
             ? summary.branch.name
@@ -481,8 +483,106 @@
         }
       }
 
+      const mobileItemsHtml = summary.items
+        .map((item) => {
+          let unitPriceText = "";
+          let subtotalText = "";
+          if (summary.branchSelected) {
+            if (!item.available) {
+              unitPriceText = `Not listed at ${summary.branch.name}`;
+              subtotalText = "Unavailable";
+            } else {
+              unitPriceText = `${rupees(item.unitPrice)} each`;
+              subtotalText = rupees(item.subtotal);
+            }
+          } else if (item.unitPrice !== null) {
+            unitPriceText = `${rupees(item.unitPrice)} each`;
+            subtotalText = rupees(item.subtotal);
+          } else {
+            unitPriceText = `${rupees(item.minPrice)} – ${rupees(item.maxPrice)} each`;
+            subtotalText = `${rupees(item.minSubtotal)} – ${rupees(item.maxSubtotal)} (est.)`;
+          }
+
+          const detailHref = `product-details.html?id=${encodeURIComponent(item.id)}`;
+          return `
+            <div class="fb-cart-mobile-item ${item.available ? "" : "is-unavailable"}">
+              <a href="${detailHref}" class="fb-cart-thumb-link">
+                <img src="${escapeHtml(item.product.images[0])}" alt="${escapeHtml(item.product.name)}" class="fb-cart-mobile-thumb" />
+              </a>
+              <div class="fb-cart-mobile-body">
+                <div class="fb-cart-mobile-top">
+                  <a href="${detailHref}" class="fb-cart-mobile-title">${escapeHtml(item.product.name)}</a>
+                  <button class="fb-cart-mobile-remove" type="button" data-remove-cart="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.product.name)}">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+                <div class="fb-cart-mobile-unit">${escapeHtml(unitPriceText)}</div>
+                <div class="fb-cart-mobile-bottom">
+                  <div class="qty-control qty-control-sm">
+                    <button type="button" data-cart-minus="${escapeHtml(item.id)}" aria-label="Decrease quantity of ${escapeHtml(item.product.name)}">−</button>
+                    <input type="text" inputmode="numeric" value="${item.qty}" data-cart-qty="${escapeHtml(item.id)}" aria-label="Quantity for ${escapeHtml(item.product.name)}" />
+                    <button type="button" data-cart-plus="${escapeHtml(item.id)}" aria-label="Increase quantity of ${escapeHtml(item.product.name)}">+</button>
+                  </div>
+                  <strong class="fb-cart-mobile-subtotal">${escapeHtml(subtotalText)}</strong>
+                </div>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      const desktopTableRowsHtml = summary.items
+        .map((item) => {
+          let unitPriceText = "";
+          let subtotalText = "";
+          if (summary.branchSelected) {
+            if (!item.available) {
+              unitPriceText = `Not listed at ${summary.branch.name}`;
+              subtotalText = "Unavailable";
+            } else {
+              unitPriceText = rupees(item.unitPrice);
+              subtotalText = rupees(item.subtotal);
+            }
+          } else if (item.unitPrice !== null) {
+            unitPriceText = rupees(item.unitPrice);
+            subtotalText = rupees(item.subtotal);
+          } else {
+            unitPriceText = `${rupees(item.minPrice)} – ${rupees(item.maxPrice)}`;
+            subtotalText = `${rupees(item.minSubtotal)} – ${rupees(item.maxSubtotal)} (est.)`;
+          }
+
+          return `
+            <tr class="${item.available ? "" : "table-warning"}">
+              <td>
+                <div class="cart-product">
+                  <img src="${escapeHtml(item.product.images[0])}" alt="${escapeHtml(item.product.name)}" />
+                  <div>
+                    <small>${escapeHtml(item.product.categoryLabel)}</small>
+                    <strong><a href="product-details.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.product.name)}</a></strong>
+                    ${!item.available ? `<span class="text-danger small d-block">Unavailable at ${escapeHtml(summary.branch.name)}</span>` : ""}
+                  </div>
+                </div>
+              </td>
+              <td>${escapeHtml(unitPriceText)}</td>
+              <td>
+                <div class="qty-control qty-control-sm">
+                  <button type="button" data-cart-minus="${escapeHtml(item.id)}" aria-label="Decrease quantity">−</button>
+                  <input type="text" inputmode="numeric" value="${item.qty}" data-cart-qty="${escapeHtml(item.id)}" aria-label="Quantity for ${escapeHtml(item.product.name)}" />
+                  <button type="button" data-cart-plus="${escapeHtml(item.id)}" aria-label="Increase quantity">+</button>
+                </div>
+              </td>
+              <td><strong>${escapeHtml(subtotalText)}</strong></td>
+              <td>
+                <button class="remove-item" type="button" data-remove-cart="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.product.name)}">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </td>
+            </tr>`;
+        })
+        .join("");
+
       wrap.innerHTML = `
-        <div class="table-responsive">
+        <div class="fb-cart-mobile-list d-md-none">${mobileItemsHtml}</div>
+        <div class="table-responsive d-none d-md-block">
           <table class="table cart-table">
             <thead>
               <tr>
@@ -493,59 +593,14 @@
                 <th></th>
               </tr>
             </thead>
-            <tbody>
-              ${summary.items
-                .map((item) => {
-                  let unitPriceText = "";
-                  let subtotalText = "";
-                  if (summary.branchSelected) {
-                    if (!item.available) {
-                      unitPriceText = `Not listed at ${summary.branch.name}`;
-                      subtotalText = "Unavailable";
-                    } else {
-                      unitPriceText = rupees(item.unitPrice);
-                      subtotalText = rupees(item.subtotal);
-                    }
-                  } else if (item.unitPrice !== null) {
-                    unitPriceText = rupees(item.unitPrice);
-                    subtotalText = rupees(item.subtotal);
-                  } else {
-                    unitPriceText = `${rupees(item.minPrice)} – ${rupees(item.maxPrice)}`;
-                    subtotalText = `${rupees(item.minSubtotal)} – ${rupees(item.maxSubtotal)} (est.)`;
-                  }
-
-                  return `
-                    <tr class="${item.available ? "" : "table-warning"}">
-                      <td>
-                        <div class="cart-product">
-                          <img src="${escapeHtml(item.product.images[0])}" alt="${escapeHtml(item.product.name)}" />
-                          <div>
-                            <small>${escapeHtml(item.product.categoryLabel)}</small>
-                            <strong><a href="product-details.html?id=${encodeURIComponent(item.id)}">${escapeHtml(item.product.name)}</a></strong>
-                            ${!item.available ? `<span class="text-danger small d-block">Unavailable at ${escapeHtml(summary.branch.name)}</span>` : ""}
-                          </div>
-                        </div>
-                      </td>
-                      <td>${escapeHtml(unitPriceText)}</td>
-                      <td>
-                        <div class="qty-control qty-control-sm">
-                          <button type="button" data-cart-minus="${escapeHtml(item.id)}" aria-label="Decrease quantity">−</button>
-                          <input type="text" inputmode="numeric" value="${item.qty}" data-cart-qty="${escapeHtml(item.id)}" aria-label="Quantity for ${escapeHtml(item.product.name)}" />
-                          <button type="button" data-cart-plus="${escapeHtml(item.id)}" aria-label="Increase quantity">+</button>
-                        </div>
-                      </td>
-                      <td><strong>${escapeHtml(subtotalText)}</strong></td>
-                      <td>
-                        <button class="remove-item" type="button" data-remove-cart="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.product.name)}">
-                          <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                      </td>
-                    </tr>`;
-                })
-                .join("")}
-            </tbody>
+            <tbody>${desktopTableRowsHtml}</tbody>
           </table>
         </div>`;
+
+      const stickyBar = document.getElementById("cartStickyCheckoutBar");
+      const stickyTotal = document.getElementById("cartStickyTotal");
+      const stickyMeta = document.getElementById("cartStickyMeta");
+      const stickyBtn = document.getElementById("cartStickyCheckoutBtn");
 
       if (branchTextEl) {
         branchTextEl.textContent = summary.branch
@@ -554,23 +609,38 @@
       }
       if (totalQtyEl) totalQtyEl.textContent = String(summary.totalQty);
 
+      let stickyTotalText = "";
       if (summary.branchSelected) {
-        if (subtotalEl) subtotalEl.textContent = rupees(summary.subtotal);
+        stickyTotalText = rupees(summary.subtotal);
+        if (subtotalEl) subtotalEl.textContent = stickyTotalText;
         if (deliveryEl) {
           deliveryEl.textContent = summary.deliveryNote;
         }
-        if (totalEl) totalEl.textContent = rupees(summary.subtotal);
+        if (totalEl) totalEl.textContent = stickyTotalText;
         estimateHint?.classList.add("d-none");
       } else {
         const displayRange =
           summary.minSubtotal === summary.maxSubtotal
             ? rupees(summary.minSubtotal)
             : `${rupees(summary.minSubtotal)} – ${rupees(summary.maxSubtotal)} (est.)`;
+        stickyTotalText = displayRange;
         if (subtotalEl) subtotalEl.textContent = displayRange;
         if (deliveryEl) deliveryEl.textContent = summary.deliveryNote;
         if (totalEl) totalEl.textContent = displayRange;
         if (estimateHint) {
           estimateHint.classList.toggle("d-none", !summary.hasVariablePrices);
+        }
+      }
+
+      if (stickyBar) {
+        stickyBar.classList.remove("d-none");
+        document.body.classList.add("has-cart-sticky");
+        if (stickyTotal) stickyTotal.textContent = stickyTotalText;
+        if (stickyMeta) {
+          stickyMeta.textContent = summary.totalQty === 1 ? "1 Item" : `${summary.totalQty} Items`;
+        }
+        if (stickyBtn) {
+          stickyBtn.classList.toggle("disabled", summary.hasUnavailable);
         }
       }
 

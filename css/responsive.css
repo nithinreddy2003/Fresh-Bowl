@@ -7,8 +7,9 @@
     padding-bottom: 66px;
   }
 
-  body.has-sticky-cart {
-    padding-bottom: 124px;
+  body.has-sticky-cart,
+  body.has-cart-sticky {
+    padding-bottom: 128px;
   }
 
   .hero-grid,
@@ -109,16 +110,13 @@
     justify-content: center;
   }
 
-  body.has-sticky-cart .fb-floating-wa {
-    bottom: 128px;
+  body.has-sticky-cart .fb-floating-wa,
+  body.has-cart-sticky .fb-floating-wa {
+    bottom: 132px;
   }
 
-  .cart-table-wrap {
-    overflow-x: auto;
-  }
-
-  .cart-table {
-    min-width: 640px;
+  .cart-card-mobile-pad {
+    padding: 18px;
   }
 
   .checkout-card {

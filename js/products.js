@@ -46,7 +46,7 @@
     },
     {
       id: "oats-bowl",
-      name: "Oats Bowl",
+      name: "Large Oats Bowl",
       category: "healthy-bowls",
       categoryLabel: "Healthy Bowls",
       unitLabel: "",
@@ -69,7 +69,7 @@
       ],
       allergens: ["Milk", "Tree Nuts"],
       description:
-        "Our classic wholesome oats bowl prepared fresh with milk, chia seeds, sliced banana, pomegranate, nuts & dry fruits, and natural honey.",
+        "Our classic generous portion of wholesome oats bowl prepared fresh with milk, chia seeds, sliced banana, pomegranate, nuts & dry fruits, and natural honey.",
       images: [
         "img/products/oats-bowl-1.webp",
         "img/products/oats-bowl-2.webp"
@@ -83,7 +83,7 @@
       unitLabel: "",
       prices: {
         "sr-nagar": 129,
-        "pragathi-nagar": 119
+        "pragathi-nagar": 129
       },
       availability: {
         "sr-nagar": true,
@@ -175,8 +175,8 @@
       categoryLabel: "Healthy Drinks",
       unitLabel: "",
       prices: {
-        "sr-nagar": 19,
-        "pragathi-nagar": 19
+        "sr-nagar": 30,
+        "pragathi-nagar": 30
       },
       availability: {
         "sr-nagar": true,

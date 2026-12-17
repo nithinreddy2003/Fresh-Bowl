@@ -18,7 +18,7 @@
       whatsappUrl: "https://wa.me/919392438030",
       deliveryRadiusKm: 3,
       freeDeliveryMinOrder: 100,
-      deliveryText: "Free home delivery within 3 km on orders of ₹100 or more.",
+      deliveryText: "Free home delivery within 3 km (minimum purchase ₹100).",
       logo: "img/logos/fresh-bowl-sr-nagar.webp",
       tagline: "Eat Healthy • Live Healthy"
     },
@@ -32,7 +32,7 @@
       whatsappUrl: "https://wa.me/917286999773",
       deliveryRadiusKm: 3,
       freeDeliveryMinOrder: 100,
-      deliveryText: "Free home delivery within 3 km on orders of ₹100 or more.",
+      deliveryText: "Free home delivery within 3 km (minimum purchase ₹100).",
       logo: "img/logos/fresh-bowl-pragathi-nagar.webp",
       tagline: "Wholesome Meals • Fresh Fruits • Better You"
     }

@@ -9,7 +9,8 @@
       content="Review your Fresh Bowl shopping cart, adjust quantities, select SR Nagar or Pragathi Nagar branch, and proceed to WhatsApp checkout."
     />
     <link rel="icon" href="favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" href="img/icons/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="img/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,19 +22,20 @@
   </head>
   <body>
     <div id="preloader" aria-hidden="true">
-      <div class="loader-mark"><span></span><span></span><span></span></div>
+      <img src="img/icons/fresh-bowl-logo.webp" alt="Fresh Bowl logo" class="preloader-logo" />
       <p>Fresh Bowl™</p>
     </div>
 
     <header class="site-header">
       <div class="announcement-bar">
         <i class="fa-solid fa-leaf me-1"></i>
-        <span class="d-none d-md-inline">Fresh &amp; Healthy Food | </span>Free Delivery Within 3 KM on Orders ₹100+
+        <span class="d-none d-md-inline">Free Delivery Within 3 KM | Minimum Purchase ₹100</span>
+        <span class="d-md-none">Free Delivery: Min. Purchase ₹100 (Within 3 KM)</span>
       </div>
       <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
         <div class="container">
           <a class="navbar-brand" href="index.html" aria-label="Fresh Bowl home">
-            <span class="brand-mark"><i class="fa-solid fa-bowl-food"></i></span>
+            <img src="img/icons/fresh-bowl-logo.webp" alt="Fresh Bowl logo" class="brand-logo-img" />
             <span>Fresh Bowl<span class="brand-tm">™</span></span>
           </a>
 
@@ -45,6 +47,7 @@
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
               <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
               <li class="nav-item"><a class="nav-link" href="shop.html">Our Menu</a></li>
+              <li class="nav-item"><a class="nav-link" href="subscription.html">Subscriptions</a></li>
               <li class="nav-item"><a class="nav-link" href="about.html">About Us</a></li>
               <li class="nav-item"><a class="nav-link" href="index.html#branches">Our Branches</a></li>
               <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
@@ -124,7 +127,7 @@
                 </div>
 
                 <p class="small text-muted mb-3">
-                  Free home delivery within 3 km on orders of ₹100 or more. Orders below ₹100 are also accepted — delivery arrangements will be confirmed on WhatsApp.
+                  Free home delivery within 3 km (minimum purchase ₹100). Orders below ₹100 are still accepted — delivery arrangements will be confirmed on WhatsApp.
                 </p>
 
                 <a id="checkoutLink" href="checkout.html" class="btn btn-primary-custom w-100">
@@ -143,11 +146,11 @@
         <div class="row g-4">
           <div class="col-lg-4">
             <a class="navbar-brand footer-brand" href="index.html">
-              <span class="brand-mark"><i class="fa-solid fa-bowl-food"></i></span>
+              <img src="img/icons/fresh-bowl-logo.webp" alt="Fresh Bowl logo" class="brand-logo-img" />
               <span>Fresh Bowl<span class="brand-tm">™</span></span>
             </a>
             <p class="footer-intro">
-              Eat Healthy • Live Healthy. Freshly prepared oats bowls, healthy snacks, and traditional Ragi Java with free delivery within 3 km on orders ₹100+.
+              Eat Healthy • Live Healthy. Freshly prepared oats bowls, healthy snacks, and traditional Ragi Java with free delivery within 3 km (minimum purchase ₹100).
             </p>
           </div>
           <div class="col-6 col-lg-2">
@@ -155,6 +158,7 @@
             <ul>
               <li><a href="index.html">Home</a></li>
               <li><a href="shop.html">Our Menu</a></li>
+              <li><a href="subscription.html">Subscriptions</a></li>
               <li><a href="about.html">About Us</a></li>
               <li><a href="cart.html">Cart</a></li>
               <li><a href="checkout.html">Checkout</a></li>
@@ -179,7 +183,7 @@
               <strong class="text-white">Pragathi Nagar:</strong> <a href="tel:+917286999773">7286999773</a> ·
               <a href="https://wa.me/917286999773" target="_blank" rel="noopener noreferrer">WhatsApp</a>
             </p>
-            <p class="mb-0">Free home delivery within 3 km of your selected branch on orders ₹100+.</p>
+            <p class="mb-0">Free home delivery within 3 km (minimum purchase ₹100).</p>
           </div>
         </div>
         <div class="footer-bottom">
@@ -190,6 +194,16 @@
     </footer>
 
     <button id="backToTop" class="back-to-top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <div id="cartStickyCheckoutBar" class="fb-cart-sticky-bar d-md-none d-none">
+      <div class="fb-cart-sticky-info">
+        <span id="cartStickyMeta" class="fb-cart-sticky-meta">0 Items</span>
+        <strong id="cartStickyTotal">₹0</strong>
+      </div>
+      <a id="cartStickyCheckoutBtn" href="checkout.html" class="btn btn-primary-custom btn-sm">
+        Proceed to Checkout <i class="fa-solid fa-arrow-right ms-1"></i>
+      </a>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/branches.js"></script>

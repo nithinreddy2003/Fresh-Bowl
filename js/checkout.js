@@ -58,7 +58,7 @@
                   ${active ? '<span class="fb-selected-tag"><i class="fa-solid fa-check me-1"></i>Selected</span>' : ""}
                 </div>
                 <span>Phone: ${escapeHtml(branch.phone)}</span>
-                <small><i class="fa-solid fa-motorcycle me-1"></i>Free delivery within 3 km on orders ₹100+</small>
+                <small><i class="fa-solid fa-motorcycle me-1"></i>Free delivery within 3 km (min. purchase ₹100)</small>
               </div>
             </button>
           </div>`;
