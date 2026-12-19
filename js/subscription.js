@@ -1,64 +1,65 @@
 /**
- * Fresh Bowl™ — Monthly Breakfast Subscription Module
- * Centralized subscription plans, distance-based pricing (already inclusive of monthly delivery),
- * booking validation, and SR Nagar WhatsApp routing. Completely separate from regular shopping cart.
+ * Fresh Bowl™ — Breakfast Subscription Module (15-Day & 30-Day Plans)
+ * Single source of truth for subscription durations, base prices, duration-based delivery charges,
+ * dynamic branch-aware UI rendering, and branch-routed WhatsApp booking messages.
+ * Completely separate from the regular shopping cart.
  */
 (function (global) {
   "use strict";
 
-  const SUBSCRIPTION_BRANCH = {
-    id: "sr-nagar",
-    name: "SR Nagar",
-    availabilityText: "Currently Available at SR Nagar",
-    stallLocation: "SR Nagar Metro",
-    contactName: "Rajashekhar",
-    phone: "9392438030",
-    internationalPhone: "+919392438030",
-    whatsapp: "919392438030",
-    whatsappUrl: "https://wa.me/919392438030",
-    durationDays: 30,
-    dailyQuantityText: "1 Item Per Day"
+  const DURATIONS = {
+    15: {
+      days: 15,
+      label: "15 Days",
+      shortLabel: "15-Day Plan",
+      servings: 15,
+      deliveryMultiplier: 0.5
+    },
+    30: {
+      days: 30,
+      label: "30 Days",
+      shortLabel: "30-Day Plan",
+      servings: 30,
+      deliveryMultiplier: 1
+    }
   };
+
+  const DEFAULT_DURATION_DAYS = 30;
 
   const DISTANCE_TIERS = [
     {
       id: "0-3",
       label: "0–3 KM",
       shortLabel: "0–3 KM",
-      deliveryCharge: 0,
-      deliveryLabel: "Free",
+      monthlyDeliveryCharge: 0,
       contactOnly: false
     },
     {
       id: "3-4",
       label: "Above 3–4 KM",
       shortLabel: "3–4 KM",
-      deliveryCharge: 549,
-      deliveryLabel: "₹549",
+      monthlyDeliveryCharge: 549,
       contactOnly: false
     },
     {
       id: "4-5",
       label: "Above 4–5 KM",
       shortLabel: "4–5 KM",
-      deliveryCharge: 699,
-      deliveryLabel: "₹699",
+      monthlyDeliveryCharge: 699,
       contactOnly: false
     },
     {
       id: "5-6",
       label: "Above 5–6 KM",
       shortLabel: "5–6 KM",
-      deliveryCharge: 849,
-      deliveryLabel: "₹849",
+      monthlyDeliveryCharge: 849,
       contactOnly: false
     },
     {
       id: "above-6",
       label: "Above 6 KM",
       shortLabel: "Above 6 KM",
-      deliveryCharge: null,
-      deliveryLabel: "Confirm on WhatsApp",
+      monthlyDeliveryCharge: null,
       contactOnly: true
     }
   ];
@@ -66,72 +67,75 @@
   const SUBSCRIPTION_PLANS = [
     {
       id: "large-oats-bowl",
+      productId: "oats-bowl",
       name: "Large Oats Bowl",
-      image: "img/products/oats-bowl-1.webp",
-      description:
-        "Oats, Milk, Chia Seeds, Banana, Pomegranate, Nuts & Dry Fruits, Honey",
-      basePrice: 2800,
-      unitText: "1 Bowl Per Day",
-      pricesByDistance: {
-        "0-3": 2800,
-        "3-4": 3349,
-        "4-5": 3499,
-        "5-6": 3649
+      basePrices: {
+        15: 1400,
+        30: 2800
       }
     },
     {
       id: "chocolate-oats-bowl",
+      productId: "chocolate-oats-bowl",
       name: "Chocolate Oats Bowl",
-      image: "img/products/chocolate-oats-bowl-1.webp",
-      description:
-        "Chocolate Oats, Milk, Chia Seeds, Banana, Pomegranate, Nuts & Dry Fruits, Honey",
-      basePrice: 3600,
-      unitText: "1 Bowl Per Day",
-      pricesByDistance: {
-        "0-3": 3600,
-        "3-4": 4149,
-        "4-5": 4299,
-        "5-6": 4449
+      basePrices: {
+        15: 1800,
+        30: 3600
       }
     },
     {
       id: "high-protein-oats-bowl",
+      productId: "high-protein-oats-bowl",
       name: "High Protein Oats Bowl",
-      image: "img/products/high-protein-oats-bowl-1.webp",
-      description:
-        "Oats, Milk, Banana, Apple, Peanut Butter, Chia Seeds, Nuts & Dry Fruits, Honey",
-      basePrice: 4000,
-      unitText: "1 Bowl Per Day",
-      pricesByDistance: {
-        "0-3": 4000,
-        "3-4": 4549,
-        "4-5": 4699,
-        "5-6": 4849
+      basePrices: {
+        15: 2000,
+        30: 4000
       }
     },
     {
       id: "pb-sandwich",
+      productId: "nutri-sandwich",
       name: "PB Sandwich",
-      image: "img/products/nutri-sandwich-1.webp",
-      description:
-        "2 Brown Bread Slices, Peanut Butter, Banana, Apple, Nuts & Dry Fruits, Honey",
-      basePrice: 1900,
-      unitText: "1 Sandwich Per Day",
-      pricesByDistance: {
-        "0-3": 1900,
-        "3-4": 2449,
-        "4-5": 2599,
-        "5-6": 2749
+      basePrices: {
+        15: 1000,
+        30: 1900
       }
     }
   ];
 
+  function getDurationConfig(durationInput) {
+    const parsed = parseInt(durationInput, 10);
+    return DURATIONS[parsed] || DURATIONS[DEFAULT_DURATION_DAYS];
+  }
+
+  function isValidDuration(durationInput) {
+    const parsed = parseInt(durationInput, 10);
+    return Boolean(DURATIONS[parsed]);
+  }
+
+  function getLinkedProduct(plan) {
+    if (!plan || !plan.productId) return null;
+    return global.FreshBowlProducts?.getById(plan.productId) || null;
+  }
+
+  function getPlanDetails(plan) {
+    const product = getLinkedProduct(plan);
+    const ingredients = product?.ingredients ? product.ingredients.join(" • ") : "";
+    return {
+      ...plan,
+      product,
+      image: product?.images?.[0] || "",
+      ingredients
+    };
+  }
+
   function getPlans() {
-    return SUBSCRIPTION_PLANS.slice();
+    return SUBSCRIPTION_PLANS.map(getPlanDetails);
   }
 
   function getPlanById(id) {
-    return SUBSCRIPTION_PLANS.find((p) => p.id === id) || null;
+    const found = SUBSCRIPTION_PLANS.find((p) => p.id === id);
+    return found ? getPlanDetails(found) : null;
   }
 
   function getDistanceTierById(id) {
@@ -139,21 +143,49 @@
   }
 
   function formatRupees(amount) {
-    return `₹${Number(amount).toLocaleString("en-IN")}`;
+    const num = Number(amount);
+    const isWhole = Number.isInteger(num);
+    return `₹${num.toLocaleString("en-IN", {
+      minimumFractionDigits: isWhole ? 0 : 2,
+      maximumFractionDigits: isWhole ? 0 : 2
+    })}`;
   }
 
-  function getPlanPricing(planId, distanceId) {
+  function resolveBranch(branchId) {
+    if (branchId) {
+      return global.FreshBowlBranches?.getById(branchId) || null;
+    }
+    return global.FreshBowlBranches?.getSelected() || null;
+  }
+
+  function getDeliveryCharge(distanceId, durationDays = DEFAULT_DURATION_DAYS) {
+    const tier = getDistanceTierById(distanceId);
+    const duration = getDurationConfig(durationDays);
+    if (!tier || tier.contactOnly || typeof tier.monthlyDeliveryCharge !== "number") {
+      return null;
+    }
+    return tier.monthlyDeliveryCharge * duration.deliveryMultiplier;
+  }
+
+  function getPlanPricing(planId, distanceId, durationDays = DEFAULT_DURATION_DAYS) {
     const plan = getPlanById(planId);
     const tier = getDistanceTierById(distanceId);
+    const duration = getDurationConfig(durationDays);
     if (!plan || !tier || tier.contactOnly) return null;
-    const totalPrice = plan.pricesByDistance[tier.id];
-    if (typeof totalPrice !== "number") return null;
+
+    const basePrice = plan.basePrices[duration.days];
+    const deliveryCharge = getDeliveryCharge(tier.id, duration.days);
+    if (typeof basePrice !== "number" || typeof deliveryCharge !== "number") {
+      return null;
+    }
+
     return {
       plan,
       tier,
-      basePrice: plan.basePrice,
-      deliveryCharge: tier.deliveryCharge,
-      totalPrice
+      duration,
+      basePrice,
+      deliveryCharge,
+      totalPrice: basePrice + deliveryCharge
     };
   }
 
@@ -172,7 +204,9 @@
   }
 
   function buildSubscriptionWhatsAppMessage({
+    branchId,
     planId,
+    durationDays,
     distanceId,
     name,
     mobile,
@@ -180,32 +214,30 @@
     startDate,
     instructions
   }) {
-    const pricing = getPlanPricing(planId, distanceId);
-    if (!pricing) return null;
+    const branch = resolveBranch(branchId);
+    const pricing = getPlanPricing(planId, distanceId, durationDays);
+    if (!branch || !pricing) return null;
 
-    const { plan, tier, basePrice, deliveryCharge, totalPrice } = pricing;
-    const deliveryLine =
-      deliveryCharge === 0 ? "Free" : formatRupees(deliveryCharge);
+    const { plan, tier, duration, basePrice, deliveryCharge, totalPrice } = pricing;
+    const deliveryText =
+      deliveryCharge === 0 ? "₹0 (Free within 3 KM)" : formatRupees(deliveryCharge);
 
     const lines = [
-      "Hello Fresh Bowl!",
-      "",
-      "I would like to book a monthly breakfast subscription.",
+      "Fresh Bowl – Breakfast Subscription Booking",
       "",
       `Customer Name: ${String(name).trim()}`,
-      `Mobile Number: ${String(mobile).trim()}`,
-      `Branch: ${SUBSCRIPTION_BRANCH.name}`,
-      `Selected Plan: ${plan.name}`,
-      `Duration: ${SUBSCRIPTION_BRANCH.durationDays} Days`,
-      `Quantity: ${plan.unitText}`,
-      `Preferred Start Date: ${String(startDate).trim()}`,
+      `Phone Number: ${String(mobile).trim()}`,
+      `Selected Branch: ${branch.name}`,
+      `Selected Product: ${plan.name}`,
+      `Subscription Duration: ${duration.label}`,
+      "Quantity: One Item Per Day",
+      `Total Servings: ${duration.servings}`,
+      `Delivery Address: ${String(address).trim()}`,
       `Delivery Distance: ${tier.shortLabel}`,
-      "",
-      `Base Subscription: ${formatRupees(basePrice)}`,
-      `Monthly Delivery Charge: ${deliveryLine}`,
-      `Total Subscription Price: ${formatRupees(totalPrice)}`,
-      "",
-      `Delivery Address: ${String(address).trim()}`
+      `Preferred Start Date: ${String(startDate).trim()}`,
+      `Base Plan Price: ${formatRupees(basePrice)}`,
+      `Delivery Charge: ${deliveryText}`,
+      `Final Subscription Price: ${formatRupees(totalPrice)}`
     ];
 
     const cleanNotes = String(instructions || "").trim();
@@ -213,24 +245,102 @@
       lines.push(`Additional Instructions: ${cleanNotes}`);
     }
 
-    lines.push(
-      "",
-      "Please confirm my subscription and delivery details.",
-      "",
-      "Thank you!"
-    );
-
+    lines.push("", "Please confirm my subscription booking.");
     return lines.join("\n");
   }
 
   function getSubscriptionWhatsAppUrl(payload) {
-    const message = buildSubscriptionWhatsAppMessage(payload);
+    const branch = resolveBranch(payload?.branchId);
+    if (!branch) return null;
+    const message = buildSubscriptionWhatsAppMessage({
+      ...payload,
+      branchId: branch.id
+    });
     if (!message) return null;
     return {
-      branch: SUBSCRIPTION_BRANCH,
+      branch,
       message,
-      url: `https://wa.me/${SUBSCRIPTION_BRANCH.whatsapp}?text=${encodeURIComponent(message)}`
+      url: `https://wa.me/${branch.whatsapp}?text=${encodeURIComponent(message)}`
     };
+  }
+
+  function renderCompactSubscriptionCard(planDetails, durationDays, options = {}) {
+    const escapeHtml = global.FreshBowlUI.escapeHtml;
+    const duration = getDurationConfig(durationDays);
+    const startingPrice = formatRupees(planDetails.basePrices[duration.days]);
+    const href = `subscription.html?plan=${encodeURIComponent(planDetails.id)}&duration=${duration.days}#subscriptionBookingSection`;
+    const nutritionStripHtml = global.FreshBowlUI?.renderNutritionStrip
+      ? global.FreshBowlUI.renderNutritionStrip(planDetails.product)
+      : "";
+
+    const actionHtml = options.buttonMode === "select"
+      ? `<button type="button" class="btn btn-primary-custom fb-sub-btn js-choose-sub-plan" data-plan-id="${escapeHtml(planDetails.id)}">Subscribe Now</button>`
+      : `<a href="${href}" class="btn btn-primary-custom fb-sub-btn">Subscribe Now</a>`;
+
+    const priceLine = options.priceDisplay
+      ? escapeHtml(options.priceDisplay)
+      : `${escapeHtml(startingPrice)}<span class="fb-sub-unit"> / ${escapeHtml(duration.label)}</span>`;
+
+    return `
+      <article class="fb-sub-card ${options.isSelected ? "is-selected" : ""}">
+        <a href="${href}" class="fb-sub-media d-block">
+          <span class="badge-soft">${escapeHtml(duration.label)}</span>
+          <img src="${escapeHtml(planDetails.image)}" alt="${escapeHtml(planDetails.name)}" loading="lazy" />
+        </a>
+        <div class="fb-sub-info">
+          <div class="fb-sub-body">
+            <span class="fb-product-cat">One Item Per Day</span>
+            <h3 class="fb-sub-title">
+              <a href="${href}">${escapeHtml(planDetails.name)}</a>
+            </h3>${nutritionStripHtml}
+            <p class="fb-sub-desc">${escapeHtml(planDetails.ingredients)}</p>
+          </div>
+          <div class="fb-sub-footer">
+            <div class="fb-home-sub-delivery">${escapeHtml(options.deliveryMeta || "Free Delivery Within 3 KM")}</div>
+            <div class="fb-sub-price">${priceLine}</div>
+            ${options.breakdownText ? `<div class="fb-sub-breakdown">${escapeHtml(options.breakdownText)}</div>` : ""}
+            ${options.customActionHtml || actionHtml}
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function initHomeSubscriptionSection() {
+    const grid = document.getElementById("homeSubscriptionGrid");
+    if (!grid) return;
+
+    const durationButtons = document.querySelectorAll("[data-home-sub-duration]");
+    let homeDuration = DEFAULT_DURATION_DAYS;
+
+    function syncDurationButtons() {
+      durationButtons.forEach((btn) => {
+        const d = parseInt(btn.getAttribute("data-home-sub-duration"), 10);
+        const active = d === homeDuration;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function render() {
+      const plans = getPlans();
+      grid.innerHTML = plans
+        .map((plan) => renderCompactSubscriptionCard(plan, homeDuration))
+        .join("");
+    }
+
+    durationButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = parseInt(btn.getAttribute("data-home-sub-duration"), 10);
+        if (isValidDuration(d)) {
+          homeDuration = d;
+          syncDurationButtons();
+          render();
+        }
+      });
+    });
+
+    syncDurationButtons();
+    render();
   }
 
   function initSubscriptionPage() {
@@ -238,17 +348,29 @@
     if (!grid) return;
 
     const escapeHtml = global.FreshBowlUI.escapeHtml;
+    const durationButtons = document.querySelectorAll("[data-sub-duration]");
     const distanceButtons = document.querySelectorAll("[data-sub-distance]");
     const above6Notice = document.getElementById("subAbove6Notice");
     const planSelect = document.getElementById("subPlanSelect");
+    const durationSelect = document.getElementById("subDurationSelect");
     const distanceSelect = document.getElementById("subDistanceSelect");
     const startDateInput = document.getElementById("subStartDate");
     const form = document.getElementById("subscriptionBookingForm");
     const submitBtn = document.getElementById("subSubmitBtn");
     const bookingSection = document.getElementById("subscriptionBookingSection");
 
+    const params = new URLSearchParams(global.location.search);
+    const paramPlan = params.get("plan");
+    const paramDuration = params.get("duration");
+
+    let activeDuration = isValidDuration(paramDuration)
+      ? parseInt(paramDuration, 10)
+      : DEFAULT_DURATION_DAYS;
     let activeDistanceId = "0-3";
-    let selectedPlanId = SUBSCRIPTION_PLANS[0].id;
+    let selectedPlanId = getPlanById(paramPlan) ? paramPlan : SUBSCRIPTION_PLANS[0].id;
+
+    if (planSelect) planSelect.value = selectedPlanId;
+    if (durationSelect) durationSelect.value = String(activeDuration);
 
     if (startDateInput) {
       const today = new Date();
@@ -260,57 +382,280 @@
       if (!startDateInput.value) startDateInput.value = isoToday;
     }
 
+    function renderBookingBranchCards() {
+      const wrap = document.getElementById("subBookingBranchCards");
+      if (!wrap) return;
+      const selectedId = global.FreshBowlBranches.getSelectedId();
+      const branches = global.FreshBowlBranches.getAll();
+
+      wrap.innerHTML = branches
+        .map((branch) => {
+          const active = branch.id === selectedId;
+          const shortLoc = branch.id === "sr-nagar" ? "SR Nagar Metro" : "Pragathi Nagar";
+          return `
+            <button
+              type="button"
+              role="radio"
+              aria-checked="${active ? "true" : "false"}"
+              class="fb-sub-branch-card ${active ? "active" : ""}"
+              data-sub-branch="${escapeHtml(branch.id)}"
+            >
+              <span class="fb-sub-branch-check" aria-hidden="true">
+                <i class="fa-solid fa-check"></i>
+              </span>
+              <img src="${escapeHtml(branch.logo)}" alt="Fresh Bowl ${escapeHtml(branch.name)} logo" class="fb-sub-branch-logo" />
+              <div class="fb-sub-branch-info">
+                <strong class="fb-sub-branch-name">${escapeHtml(branch.name)}</strong>
+                <span class="fb-sub-branch-loc">${escapeHtml(shortLoc)}</span>
+                <small class="fb-sub-branch-phone"><i class="fa-solid fa-phone me-1"></i>${escapeHtml(branch.phone)}</small>
+              </div>
+            </button>`;
+        })
+        .join("");
+    }
+
+    function syncDurationControls() {
+      const dur = getDurationConfig(activeDuration);
+      durationButtons.forEach((btn) => {
+        const d = parseInt(btn.getAttribute("data-sub-duration"), 10);
+        const active = d === dur.days;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      if (durationSelect) durationSelect.value = String(dur.days);
+
+      const durationLead = document.getElementById("subDurationLead");
+      if (durationLead) {
+        durationLead.textContent = `${dur.label} of Healthy Breakfast`;
+      }
+
+      if (planSelect) {
+        SUBSCRIPTION_PLANS.forEach((plan) => {
+          const opt = planSelect.querySelector(`option[value="${plan.id}"]`);
+          if (opt) {
+            opt.textContent = `${plan.name} (${formatRupees(plan.basePrices[dur.days])} base)`;
+          }
+        });
+      }
+
+      if (distanceSelect) {
+        DISTANCE_TIERS.forEach((tier) => {
+          const opt = distanceSelect.querySelector(`option[value="${tier.id}"]`);
+          if (!opt) return;
+          if (tier.contactOnly) {
+            opt.textContent = "Above 6 KM (Confirm on WhatsApp)";
+          } else {
+            const charge = getDeliveryCharge(tier.id, dur.days);
+            opt.textContent =
+              charge === 0
+                ? `${tier.label} (Free delivery)`
+                : `${tier.label} (+${formatRupees(charge)} delivery)`;
+          }
+        });
+      }
+
+      const tableBody = document.getElementById("subDeliveryPolicyTableBody");
+      if (tableBody) {
+        tableBody.innerHTML = DISTANCE_TIERS.map((tier) => {
+          if (tier.contactOnly) {
+            return `<tr><td class="px-4 py-3">${escapeHtml(tier.label)}</td><td class="px-4 py-3 text-end text-muted">Confirm on WhatsApp</td></tr>`;
+          }
+          const charge = getDeliveryCharge(tier.id, dur.days);
+          const chargeHtml =
+            charge === 0
+              ? '<span class="fw-bold text-success">₹0 (Free)</span>'
+              : `<span class="fw-bold">${escapeHtml(formatRupees(charge))}</span>`;
+          return `<tr><td class="px-4 py-3">${escapeHtml(tier.label)}</td><td class="px-4 py-3 text-end">${chargeHtml}</td></tr>`;
+        }).join("");
+      }
+
+      const policyColHead = document.getElementById("subDeliveryChargeColHead");
+      if (policyColHead) {
+        policyColHead.textContent = `${dur.label} Delivery Charge`;
+      }
+    }
+
+    function syncBranchContent() {
+      const branch = global.FreshBowlBranches.getSelected();
+      const dur = getDurationConfig(activeDuration);
+      const pillEl = document.getElementById("subAvailabilityPill");
+      const heroDescEl = document.getElementById("subHeroDesc");
+      const heroWaBtn = document.getElementById("subHeroWaBtn");
+      const cardLogoEl = document.getElementById("subBranchCardLogo");
+      const cardEyebrowEl = document.getElementById("subBranchCardEyebrow");
+      const cardLocationEl = document.getElementById("subBranchCardLocation");
+      const cardContactEl = document.getElementById("subBranchCardContact");
+      const cardSelectBtnWrap = document.getElementById("subBranchCardSelectWrap");
+      const plansEyebrowEl = document.getElementById("subPlansEyebrow");
+      const above6WaBtn = document.getElementById("subAbove6WaBtn");
+      const bookingDescEl = document.getElementById("subBookingDesc");
+      const branchInputEl = document.getElementById("subBranchInput");
+      const summaryBranchEl = document.getElementById("subSummaryBranch");
+      const submitNoteEl = document.getElementById("subSubmitNote");
+      const noBranchAlertEl = document.getElementById("subNoBranchAlert");
+      const noticeTitleEl = document.getElementById("subNoticeBranchTitle");
+      const noticeNameEl = document.getElementById("subNoticeBranchName");
+
+      if (branch) {
+        if (pillEl) {
+          pillEl.innerHTML = `<i class="fa-solid fa-location-dot me-1"></i>Currently Available at ${escapeHtml(branch.name)}`;
+        }
+        if (heroDescEl) {
+          heroDescEl.textContent = `Your favourite breakfast, delivered fresh every morning! Choose a 15-day or 30-day plan and delivery distance below to book directly with our ${branch.name} branch on WhatsApp.`;
+        }
+        if (heroWaBtn) {
+          heroWaBtn.href = branch.whatsappUrl;
+          heroWaBtn.setAttribute("target", "_blank");
+          heroWaBtn.setAttribute("rel", "noopener noreferrer");
+          heroWaBtn.classList.remove("js-open-branch-modal");
+          heroWaBtn.innerHTML = `<i class="fa-brands fa-whatsapp me-2"></i>Chat with ${escapeHtml(branch.name)}`;
+        }
+        if (cardLogoEl) {
+          cardLogoEl.src = branch.logo;
+          cardLogoEl.alt = `Fresh Bowl ${branch.name} logo`;
+        }
+        if (cardEyebrowEl) cardEyebrowEl.textContent = branch.subscriptionTitle;
+        if (cardLocationEl) cardLocationEl.textContent = branch.locationLabel;
+        if (cardContactEl) {
+          cardContactEl.innerHTML = `<strong>Contact:</strong> ${
+            branch.id === "sr-nagar" ? "Rajashekhar – " : ""
+          }<a href="tel:${escapeHtml(branch.internationalPhone)}"><strong>${escapeHtml(branch.phone)}</strong></a>`;
+        }
+        cardSelectBtnWrap?.classList.add("d-none");
+        if (plansEyebrowEl) plansEyebrowEl.textContent = `${dur.label} Plans • ${branch.name}`;
+        if (above6WaBtn) {
+          const msg = `Hello Fresh Bowl! I would like to check ${dur.label} breakfast subscription delivery availability above 6 KM from ${branch.name}.`;
+          above6WaBtn.href = `${branch.whatsappUrl}?text=${encodeURIComponent(msg)}`;
+          above6WaBtn.setAttribute("target", "_blank");
+          above6WaBtn.setAttribute("rel", "noopener noreferrer");
+          above6WaBtn.classList.remove("js-open-branch-modal");
+          above6WaBtn.innerHTML = `<i class="fa-brands fa-whatsapp me-1"></i>Contact ${escapeHtml(branch.name)} on WhatsApp`;
+        }
+        if (bookingDescEl) {
+          bookingDescEl.textContent = `Confirm your plan duration, delivery distance, and start date below, then send your booking request to ${branch.name} on WhatsApp.`;
+        }
+        if (branchInputEl) {
+          branchInputEl.value =
+            branch.id === "sr-nagar"
+              ? "SR Nagar (SR Nagar Metro)"
+              : branch.name;
+        }
+        const distanceHintEl = document.getElementById("subDistanceBranchHint");
+        if (distanceHintEl) {
+          distanceHintEl.textContent = `Delivery distance measured from ${branch.name}.`;
+        }
+        if (summaryBranchEl) summaryBranchEl.textContent = branch.name;
+        if (submitNoteEl) {
+          submitNoteEl.textContent =
+            branch.id === "sr-nagar"
+              ? `Delivery distance, start date, and payment arrangements will be confirmed by ${branch.contactName} (${branch.phone}) on WhatsApp.`
+              : `Delivery distance, start date, and payment arrangements will be confirmed by ${branch.name} (${branch.phone}) on WhatsApp.`;
+        }
+        if (noticeTitleEl) noticeTitleEl.textContent = `WhatsApp Opened for ${branch.name}`;
+        if (noticeNameEl) noticeNameEl.textContent = branch.name;
+        noBranchAlertEl?.classList.add("d-none");
+      } else {
+        if (pillEl) {
+          pillEl.innerHTML = `<i class="fa-solid fa-location-dot me-1"></i>Available at SR Nagar &amp; Pragathi Nagar`;
+        }
+        if (heroDescEl) {
+          heroDescEl.textContent =
+            "Your favourite breakfast, delivered fresh every morning! Select SR Nagar or Pragathi Nagar to view branch contact details and book your 15-day or 30-day plan on WhatsApp.";
+        }
+        if (heroWaBtn) {
+          heroWaBtn.href = "#";
+          heroWaBtn.removeAttribute("target");
+          heroWaBtn.removeAttribute("rel");
+          heroWaBtn.classList.add("js-open-branch-modal");
+          heroWaBtn.innerHTML = `<i class="fa-solid fa-location-dot me-2"></i>Select Branch to Chat`;
+        }
+        if (cardLogoEl) {
+          cardLogoEl.src = "img/icons/fresh-bowl-logo.webp";
+          cardLogoEl.alt = "Fresh Bowl logo";
+        }
+        if (cardEyebrowEl) cardEyebrowEl.textContent = "Available at Both Branches";
+        if (cardLocationEl) cardLocationEl.textContent = "SR Nagar & Pragathi Nagar";
+        if (cardContactEl) {
+          cardContactEl.innerHTML = `<strong>Contacts:</strong> <a href="tel:+919392438030">9392438030</a> (SR Nagar) · <a href="tel:+917286999773">7286999773</a> (Pragathi Nagar)`;
+        }
+        cardSelectBtnWrap?.classList.remove("d-none");
+        if (plansEyebrowEl) plansEyebrowEl.textContent = `${dur.label} Plans • SR Nagar & Pragathi Nagar`;
+        if (above6WaBtn) {
+          above6WaBtn.href = "#";
+          above6WaBtn.removeAttribute("target");
+          above6WaBtn.removeAttribute("rel");
+          above6WaBtn.classList.add("js-open-branch-modal");
+          above6WaBtn.innerHTML = `<i class="fa-solid fa-location-dot me-1"></i>Select Branch to Check on WhatsApp`;
+        }
+        if (bookingDescEl) {
+          bookingDescEl.textContent =
+            "Select SR Nagar or Pragathi Nagar below, confirm your plan duration, delivery distance, and start date, and send your booking request on WhatsApp.";
+        }
+        if (branchInputEl) branchInputEl.value = "Select a branch above";
+        const distanceHintEl = document.getElementById("subDistanceBranchHint");
+        if (distanceHintEl) {
+          distanceHintEl.textContent = "Select SR Nagar or Pragathi Nagar above to confirm distance.";
+        }
+        if (summaryBranchEl) summaryBranchEl.textContent = "Not selected";
+        if (submitNoteEl) {
+          submitNoteEl.textContent =
+            "Select SR Nagar or Pragathi Nagar above. Final confirmation and payment details are handled via WhatsApp.";
+        }
+      }
+
+      renderBookingBranchCards();
+    }
+
     function renderPlanCards() {
       const tier = getDistanceTierById(activeDistanceId);
+      const dur = getDurationConfig(activeDuration);
       const isAbove6 = Boolean(tier && tier.contactOnly);
+      const branch = global.FreshBowlBranches.getSelected();
 
       if (above6Notice) {
         above6Notice.classList.toggle("d-none", !isAbove6);
       }
 
-      grid.innerHTML = SUBSCRIPTION_PLANS.map((plan) => {
-        const displayTier = isAbove6 ? getDistanceTierById("0-3") : tier;
-        const pricing = getPlanPricing(plan.id, displayTier.id);
-        const totalLabel = isAbove6
-          ? "Confirm on WhatsApp"
-          : formatRupees(pricing.totalPrice);
-        const deliveryBreakdown = isAbove6
-          ? "Above 6 KM — confirm availability"
-          : pricing.deliveryCharge === 0
-            ? `Base ${formatRupees(plan.basePrice)} • Delivery Free`
-            : `Base ${formatRupees(plan.basePrice)} + ${formatRupees(pricing.deliveryCharge)} delivery`;
+      grid.innerHTML = getPlans()
+        .map((plan) => {
+          const displayTier = isAbove6 ? getDistanceTierById("0-3") : tier;
+          const pricing = getPlanPricing(plan.id, displayTier.id, dur.days);
+          const priceDisplay = isAbove6
+            ? "Confirm on WhatsApp"
+            : formatRupees(pricing.totalPrice);
+          const breakdownText = isAbove6
+            ? "Above 6 KM — confirm availability"
+            : pricing.deliveryCharge === 0
+              ? `Base ${formatRupees(pricing.basePrice)} • Delivery ₹0`
+              : `Base ${formatRupees(pricing.basePrice)} + ${formatRupees(pricing.deliveryCharge)} delivery`;
 
-        return `
-          <article class="fb-sub-card ${selectedPlanId === plan.id ? "is-selected" : ""}">
-            <div class="fb-sub-media">
-              <span class="badge-soft">30 Days</span>
-              <img src="${escapeHtml(plan.image)}" alt="${escapeHtml(plan.name)}" loading="lazy" />
-            </div>
-            <div class="fb-sub-info">
-              <div class="fb-sub-body">
-                <span class="fb-product-cat">${escapeHtml(plan.unitText)}</span>
-                <h3 class="fb-sub-title">${escapeHtml(plan.name)}</h3>
-                <p class="fb-sub-desc">${escapeHtml(plan.description)}</p>
-              </div>
-              <div class="fb-sub-footer">
-                <div class="fb-sub-tier-tag">
-                  <i class="fa-solid fa-route me-1"></i>${escapeHtml(tier.label)}
-                </div>
-                <div class="fb-sub-price">${escapeHtml(totalLabel)}</div>
-                <div class="fb-sub-breakdown">${escapeHtml(deliveryBreakdown)}</div>
-                ${
-                  isAbove6
-                    ? `<a href="${escapeHtml(SUBSCRIPTION_BRANCH.whatsappUrl)}?text=${encodeURIComponent(`Hello Fresh Bowl! I would like to check monthly subscription delivery availability for ${plan.name} above 6 KM from SR Nagar.`)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp fb-sub-btn">
-                        <i class="fa-brands fa-whatsapp me-1"></i>Check on WhatsApp
-                      </a>`
-                    : `<button type="button" class="btn btn-primary-custom fb-sub-btn js-choose-sub-plan" data-plan-id="${escapeHtml(plan.id)}">
-                        Subscribe Now
-                      </button>`
-                }
-              </div>
-            </div>
-          </article>`;
-      }).join("");
+          let customActionHtml = null;
+          if (isAbove6) {
+            if (branch) {
+              const msg = `Hello Fresh Bowl! I would like to check ${dur.label} subscription delivery availability for ${plan.name} above 6 KM from ${branch.name}.`;
+              customActionHtml = `
+                <a href="${escapeHtml(branch.whatsappUrl)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp fb-sub-btn">
+                  <i class="fa-brands fa-whatsapp me-1"></i>Check on WhatsApp
+                </a>`;
+            } else {
+              customActionHtml = `
+                <button type="button" class="btn btn-whatsapp fb-sub-btn js-open-branch-modal">
+                  <i class="fa-solid fa-location-dot me-1"></i>Select Branch
+                </button>`;
+            }
+          }
+
+          return renderCompactSubscriptionCard(plan, dur.days, {
+            buttonMode: "select",
+            isSelected: selectedPlanId === plan.id,
+            deliveryMeta: `${tier.label} • Free Delivery Within 3 KM`,
+            priceDisplay,
+            breakdownText,
+            customActionHtml
+          });
+        })
+        .join("");
     }
 
     function syncDistanceButtons() {
@@ -327,13 +672,22 @@
 
     function syncBookingSummary() {
       const formDistanceId = distanceSelect ? distanceSelect.value : activeDistanceId;
-      const pricing = getPlanPricing(selectedPlanId, formDistanceId);
+      const formDurationDays = durationSelect ? parseInt(durationSelect.value, 10) : activeDuration;
+      const dur = getDurationConfig(formDurationDays);
+      const branch = global.FreshBowlBranches.getSelected();
+      const pricing = getPlanPricing(selectedPlanId, formDistanceId, dur.days);
+
       const summaryBase = document.getElementById("subSummaryBase");
       const summaryDelivery = document.getElementById("subSummaryDelivery");
       const summaryTotal = document.getElementById("subSummaryTotal");
       const summaryPlan = document.getElementById("subSummaryPlan");
+      const summaryDuration = document.getElementById("subSummaryDuration");
+      const summaryServings = document.getElementById("subSummaryServings");
       const summaryQty = document.getElementById("subSummaryQty");
       const above6FormAlert = document.getElementById("subFormAbove6Alert");
+
+      if (summaryDuration) summaryDuration.textContent = dur.label;
+      if (summaryServings) summaryServings.textContent = `${dur.servings} Servings`;
 
       if (!pricing) {
         if (above6FormAlert) above6FormAlert.classList.remove("d-none");
@@ -345,19 +699,49 @@
       }
 
       if (above6FormAlert) above6FormAlert.classList.add("d-none");
-      if (submitBtn) submitBtn.disabled = false;
+      if (submitBtn) submitBtn.disabled = !branch;
 
       if (summaryPlan) summaryPlan.textContent = pricing.plan.name;
-      if (summaryQty) summaryQty.textContent = pricing.plan.unitText;
+      if (summaryQty) summaryQty.textContent = "One Item Per Day";
       if (summaryBase) summaryBase.textContent = formatRupees(pricing.basePrice);
       if (summaryDelivery) {
         summaryDelivery.textContent =
           pricing.deliveryCharge === 0
-            ? "Free (0–3 KM)"
+            ? "₹0 (Free 0–3 KM)"
             : `${formatRupees(pricing.deliveryCharge)} (${pricing.tier.shortLabel})`;
       }
       if (summaryTotal) summaryTotal.textContent = formatRupees(pricing.totalPrice);
     }
+
+    function setDuration(nextDuration) {
+      if (!isValidDuration(nextDuration)) return;
+      activeDuration = parseInt(nextDuration, 10);
+      syncDurationControls();
+      syncBranchContent();
+      renderPlanCards();
+      syncBookingSummary();
+    }
+
+    document.addEventListener("click", (event) => {
+      const branchCardBtn = event.target.closest("[data-sub-branch]");
+      if (branchCardBtn) {
+        const branchId = branchCardBtn.getAttribute("data-sub-branch");
+        const branch = global.FreshBowlBranches.setSelected(branchId);
+        if (branch) {
+          global.FreshBowlUI.showToast(`Branch set to ${branch.name}.`, "success");
+        }
+      }
+    });
+
+    durationButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setDuration(btn.getAttribute("data-sub-duration"));
+      });
+    });
+
+    durationSelect?.addEventListener("change", () => {
+      setDuration(durationSelect.value);
+    });
 
     distanceButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -381,7 +765,11 @@
       renderPlanCards();
       syncBookingSummary();
       bookingSection?.scrollIntoView({ behavior: "smooth", block: "start" });
-      document.getElementById("subCustName")?.focus();
+      if (!global.FreshBowlBranches.getSelected()) {
+        document.getElementById("subNoBranchAlert")?.classList.remove("d-none");
+      } else {
+        document.getElementById("subCustName")?.focus();
+      }
     });
 
     planSelect?.addEventListener("change", () => {
@@ -412,6 +800,18 @@
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
+
+        const branch = global.FreshBowlBranches.getSelected();
+        if (!branch) {
+          document.getElementById("subNoBranchAlert")?.classList.remove("d-none");
+          bookingSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+          global.FreshBowlUI.showToast(
+            "Please select SR Nagar or Pragathi Nagar before booking.",
+            "warning"
+          );
+          return;
+        }
+
         let valid = true;
 
         const nameVal = (fields.name?.value || "").trim();
@@ -441,7 +841,7 @@
         const formDistanceId = distanceSelect ? distanceSelect.value : activeDistanceId;
         if (formDistanceId === "above-6") {
           global.FreshBowlUI.showToast(
-            "Please contact SR Nagar on WhatsApp for delivery above 6 KM.",
+            `Please contact ${branch.name} on WhatsApp for delivery above 6 KM.`,
             "warning"
           );
           return;
@@ -457,7 +857,9 @@
         }
 
         const result = getSubscriptionWhatsAppUrl({
+          branchId: branch.id,
           planId: selectedPlanId,
+          durationDays: activeDuration,
           distanceId: formDistanceId,
           name: nameVal,
           mobile: mobileCheck.formatted,
@@ -483,23 +885,52 @@
       });
     }
 
+    function revalidateDistanceForBranch() {
+      const tier = getDistanceTierById(activeDistanceId);
+      if (!tier) {
+        activeDistanceId = "0-3";
+      }
+      if (distanceSelect && distanceSelect.value !== activeDistanceId) {
+        distanceSelect.value = activeDistanceId;
+      }
+      syncDistanceButtons();
+    }
+
+    global.addEventListener("freshbowl:branch-changed", () => {
+      revalidateDistanceForBranch();
+      syncBranchContent();
+      renderPlanCards();
+      syncBookingSummary();
+      document.getElementById("subWhatsAppNotice")?.classList.add("d-none");
+    });
+
+    syncDurationControls();
+    syncBranchContent();
     syncDistanceButtons();
     renderPlanCards();
     syncBookingSummary();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    initHomeSubscriptionSection();
     initSubscriptionPage();
   });
 
   global.FreshBowlSubscription = {
-    SUBSCRIPTION_BRANCH,
+    DURATIONS,
+    DEFAULT_DURATION_DAYS,
     DISTANCE_TIERS,
     SUBSCRIPTION_PLANS,
+    getDurationConfig,
+    isValidDuration,
     getPlans,
     getPlanById,
     getDistanceTierById,
+    getDeliveryCharge,
     getPlanPricing,
+    formatRupees,
+    renderCompactSubscriptionCard,
+    initHomeSubscriptionSection,
     buildSubscriptionWhatsAppMessage,
     getSubscriptionWhatsAppUrl
   };

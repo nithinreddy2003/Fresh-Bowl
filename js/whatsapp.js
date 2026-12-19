@@ -9,18 +9,39 @@
     return typeof val === "string" ? val.trim() : "";
   }
 
+  function formatDistanceChoice(distanceChoice) {
+    if (distanceChoice === "within-3km") return "Within 3 KM";
+    if (distanceChoice === "outside-3km") return "Outside 3 KM";
+    if (distanceChoice === "not-sure") return "Not Sure";
+    return "Not specified";
+  }
+
   function getDeliveryLines(branch, distanceChoice, subtotal) {
     const rupees = global.FreshBowlProducts.formatRupees;
     const minOrder = global.FreshBowlCart?.FREE_DELIVERY_MIN_ORDER || 100;
-    if (Number(subtotal) >= minOrder) {
+    const numSub = Number(subtotal);
+
+    if (numSub < minOrder) {
       return {
-        deliveryText: "Delivery: Free within 3 KM (minimum purchase ₹100 met), subject to location confirmation.",
-        totalText: `*Estimated Total: ${rupees(subtotal)}*`
+        deliveryText: "Delivery: Delivery to be confirmed on WhatsApp (order below ₹100 minimum purchase for free delivery).",
+        totalText: `*Estimated Total: ${rupees(numSub)} (subject to branch delivery confirmation)*`
+      };
+    }
+    if (distanceChoice === "within-3km") {
+      return {
+        deliveryText: "Delivery: Eligible for free delivery (Within 3 KM, subject to location confirmation).",
+        totalText: `*Estimated Total: ${rupees(numSub)}*`
+      };
+    }
+    if (distanceChoice === "outside-3km") {
+      return {
+        deliveryText: "Delivery: Delivery charges to be confirmed on WhatsApp (Outside 3 KM).",
+        totalText: `*Estimated Total: ${rupees(numSub)} (excluding delivery charges)*`
       };
     }
     return {
-      deliveryText: "Delivery: Order below ₹100 minimum purchase for free delivery — delivery arrangements to be confirmed through WhatsApp.",
-      totalText: `*Estimated Total: ${rupees(subtotal)} (subject to branch confirmation)*`
+      deliveryText: "Delivery: Delivery to be confirmed on WhatsApp (Distance: Not Sure).",
+      totalText: `*Estimated Total: ${rupees(numSub)} (subject to delivery confirmation)*`
     };
   }
 
@@ -40,7 +61,8 @@
 
     const deliveryDetailLines = [
       `Area: ${cleanValue(customer.area)}`,
-      `Address: ${cleanValue(customer.address)}`
+      `Address: ${cleanValue(customer.address)}`,
+      `Distance from Branch: ${formatDistanceChoice(customer.distance)}`
     ];
 
     const landmark = cleanValue(customer.landmark);

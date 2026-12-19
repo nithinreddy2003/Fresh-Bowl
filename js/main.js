@@ -79,9 +79,11 @@
 
     const params = new URLSearchParams(global.location.search);
     let activeCategory = params.get("category") || "all";
-    const validCategories = new Set(
-      global.FreshBowlProducts.getCategories().map((c) => c.id)
-    );
+    const validCategories = new Set([
+      ...global.FreshBowlProducts.getCategories().map((c) => c.id),
+      "15-day-plans",
+      "30-day-plans"
+    ]);
     if (!validCategories.has(activeCategory)) activeCategory = "all";
 
     let searchTerm = "";
@@ -126,6 +128,57 @@
 
     function renderMenu() {
       const branchId = global.FreshBowlBranches.getSelectedId();
+      const isSubscriptionCategory =
+        activeCategory === "15-day-plans" || activeCategory === "30-day-plans";
+
+      if (isSubscriptionCategory && global.FreshBowlSubscription) {
+        const durationDays = activeCategory === "15-day-plans" ? 15 : 30;
+        let subList = global.FreshBowlSubscription.getPlans();
+
+        if (searchTerm.trim()) {
+          const q = searchTerm.trim().toLowerCase();
+          subList = subList.filter((plan) => {
+            const hay = `${plan.name} ${plan.ingredients} ${durationDays} days subscription`.toLowerCase();
+            return hay.includes(q);
+          });
+        }
+
+        if (sortMode === "price-asc") {
+          subList.sort(
+            (a, b) => a.basePrices[durationDays] - b.basePrices[durationDays]
+          );
+        } else if (sortMode === "price-desc") {
+          subList.sort(
+            (a, b) => b.basePrices[durationDays] - a.basePrices[durationDays]
+          );
+        } else if (sortMode === "name-asc") {
+          subList.sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        grid.className = "fb-sub-grid";
+        if (resultsCount) {
+          resultsCount.textContent =
+            subList.length === 1 ? "1 plan" : `${subList.length} plans`;
+        }
+
+        if (!subList.length) {
+          grid.innerHTML = "";
+          emptyState?.classList.remove("d-none");
+        } else {
+          emptyState?.classList.add("d-none");
+          grid.innerHTML = subList
+            .map((plan) =>
+              global.FreshBowlSubscription.renderCompactSubscriptionCard(
+                plan,
+                durationDays
+              )
+            )
+            .join("");
+        }
+        return;
+      }
+
+      grid.className = "fb-product-grid";
       let list = global.FreshBowlProducts.getAll();
 
       if (activeCategory !== "all") {
@@ -274,6 +327,21 @@
     if (categoryEl) categoryEl.textContent = product.categoryLabel;
     if (titleEl) titleEl.textContent = product.name;
     if (descEl) descEl.textContent = product.description;
+
+    const proteinEl = document.getElementById("detailProtein");
+    const caloriesEl = document.getElementById("detailCalories");
+    const nutritionServingEl = document.getElementById("detailNutritionServing");
+    const nutritionBoxEl = document.getElementById("detailNutritionBox");
+    if (product.nutrition) {
+      if (proteinEl) proteinEl.textContent = product.nutrition.protein;
+      if (caloriesEl) caloriesEl.textContent = product.nutrition.calories;
+      if (nutritionServingEl) {
+        nutritionServingEl.textContent = `${product.nutrition.serving} (nutritional values are approximate)`;
+      }
+      nutritionBoxEl?.classList.remove("d-none");
+    } else {
+      nutritionBoxEl?.classList.add("d-none");
+    }
 
     if (mainImg) {
       mainImg.src = product.images[0];

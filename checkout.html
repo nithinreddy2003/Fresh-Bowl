@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
   </head>
-  <body>
+  <body class="page-checkout">
     <div id="preloader" aria-hidden="true">
       <img src="img/icons/fresh-bowl-logo.webp" alt="Fresh Bowl logo" class="preloader-logo" />
       <p>Fresh Bowl™</p>
@@ -49,7 +49,7 @@
               <li class="nav-item"><a class="nav-link" href="shop.html">Our Menu</a></li>
               <li class="nav-item"><a class="nav-link" href="subscription.html">Subscriptions</a></li>
               <li class="nav-item"><a class="nav-link" href="about.html">About Us</a></li>
-              <li class="nav-item"><a class="nav-link" href="index.html#branches">Our Branches</a></li>
+              <li class="nav-item"><a class="nav-link" href="branches.html">Our Branches</a></li>
               <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
             </ul>
 
@@ -97,9 +97,12 @@
                   <span class="eyebrow mb-1">Step 1</span>
                   <h3>Select Delivery Location</h3>
                   <p class="small mb-3">Choose the Fresh Bowl branch closest to you to confirm prices and WhatsApp routing.</p>
-                  <div id="checkoutBranchCards" class="row g-3"></div>
+                  <div id="checkoutBranchCards" class="fb-sub-branch-grid" role="radiogroup" aria-label="Select delivery branch"></div>
+                  <p class="small text-muted mt-3 mb-0">
+                    <i class="fa-solid fa-motorcycle text-success me-1"></i>Free delivery within 3 KM on a minimum purchase of ₹100.
+                  </p>
                   <div id="checkoutBranchError" class="alert alert-danger mt-3 mb-0 d-none" role="alert">
-                    Please select either <strong>Near SR Nagar</strong> or <strong>Near Pragathi Nagar</strong> to continue.
+                    Please select either <strong>SR Nagar</strong> or <strong>Pragathi Nagar</strong> to continue.
                   </div>
                 </div>
 
@@ -132,41 +135,50 @@
                       <div class="invalid-feedback">Please enter your complete delivery address.</div>
                     </div>
 
-                    <div class="col-12">
-                      <span class="form-label d-block mb-2">Distance from Selected Branch</span>
+                    <div class="col-12" id="checkoutDistanceGroup">
+                      <span id="checkoutDistanceLabel" class="form-label d-block mb-2">Distance from Selected Branch *</span>
                       <div class="row g-2">
                         <div class="col-sm-4">
                           <label class="distance-option">
-                            <input type="radio" name="deliveryDistance" value="within-3km" checked />
-                            <span>Within 3 km</span>
+                            <input type="radio" name="deliveryDistance" value="within-3km" />
+                            <span>Within 3 KM</span>
                           </label>
                         </div>
                         <div class="col-sm-4">
                           <label class="distance-option">
                             <input type="radio" name="deliveryDistance" value="outside-3km" />
-                            <span>Outside 3 km</span>
+                            <span>Outside 3 KM</span>
                           </label>
                         </div>
                         <div class="col-sm-4">
                           <label class="distance-option">
                             <input type="radio" name="deliveryDistance" value="not-sure" />
-                            <span>Not sure</span>
+                            <span>Not Sure</span>
                           </label>
                         </div>
                       </div>
-                      <small class="text-muted d-block mt-1">
-                        Free delivery within 3 km (minimum purchase ₹100). Orders below ₹100 are still accepted — delivery arrangements are confirmed on WhatsApp.
+                      <div id="checkoutDistanceError" class="text-danger small fw-semibold mt-1 d-none" role="alert">
+                        Please select your distance from the selected branch to continue.
+                      </div>
+                      <small id="checkoutDistanceBranchHint" class="text-muted d-block mt-1">
+                        Select your branch and distance. Orders below ₹100 are accepted — delivery is confirmed on WhatsApp.
                       </small>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-5">
                       <label for="custLandmark" class="form-label">Nearby Landmark <span class="fw-normal text-muted">(Optional)</span></label>
                       <input id="custLandmark" type="text" class="form-control" placeholder="e.g. Near Metro station / Temple" />
                     </div>
-                    <div class="col-md-6">
-                      <label for="custMapsLink" class="form-label">Google Maps Location Link <span class="fw-normal text-muted">(Optional)</span></label>
-                      <input id="custMapsLink" type="url" class="form-control" placeholder="https://maps.app.goo.gl/..." />
+                    <div class="col-md-7">
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                        <label for="custMapsLink" class="form-label mb-0">Google Maps Location Link <span class="fw-normal text-muted">(Optional)</span></label>
+                        <button id="useCurrentLocationBtn" type="button" class="btn btn-outline-custom btn-sm fb-location-use-btn">
+                          <i class="fa-solid fa-location-crosshairs me-1"></i>Use My Current Location
+                        </button>
+                      </div>
+                      <input id="custMapsLink" type="url" class="form-control" placeholder="https://maps.google.com/?q=..." />
                       <div class="invalid-feedback">Please enter a valid http/https Google Maps link.</div>
+                      <small id="mapsLocationFeedback" class="form-text text-muted d-block mt-1">Optional: share a Google Maps link or keep blank to confirm manually.</small>
                     </div>
                     <div class="col-12">
                       <label for="custInstructions" class="form-label">Special Instructions <span class="fw-normal text-muted">(Optional)</span></label>
@@ -177,11 +189,11 @@
               </div>
 
               <!-- Right Column: Section 3 & 4 -->
-              <aside class="checkout-card">
+              <aside id="checkoutSummaryCard" class="checkout-card checkout-summary-card">
                 <span class="eyebrow mb-1">Step 3</span>
                 <h3>Order Summary</h3>
 
-                <div class="summary-line border-bottom mb-3">
+                <div class="summary-line border-bottom mb-2">
                   <span>Selected Branch</span>
                   <strong id="checkoutSelectedBranch">Not selected</strong>
                 </div>
@@ -196,20 +208,25 @@
                   <span>Food Subtotal</span>
                   <strong id="checkoutSubtotal">₹0</strong>
                 </div>
-                <div class="summary-line">
+                <div class="summary-line checkout-delivery-line">
                   <span>Delivery</span>
-                  <strong id="checkoutDelivery">Select branch to confirm</strong>
+                  <div class="text-end">
+                    <strong id="checkoutDelivery">Delivery to be confirmed on WhatsApp</strong>
+                    <small id="checkoutDeliverySub" class="fb-checkout-delivery-sub d-block text-muted"></small>
+                  </div>
                 </div>
                 <div class="summary-line total">
-                  <span>Estimated Grand Total</span>
+                  <span id="checkoutTotalLabel">Estimated Total</span>
                   <strong id="checkoutTotal">₹0</strong>
                 </div>
 
-                <button id="placeOrderWhatsApp" type="submit" class="btn btn-whatsapp w-100 mt-3">
-                  <i class="fa-brands fa-whatsapp me-2"></i>Place Order on WhatsApp
-                </button>
+                <div class="checkout-desktop-cta d-none d-lg-block">
+                  <button id="placeOrderWhatsApp" type="submit" class="btn btn-whatsapp w-100 mt-3">
+                    <i class="fa-brands fa-whatsapp me-2"></i>Place Order on WhatsApp
+                  </button>
+                </div>
                 <p class="small text-muted mt-3 mb-0 text-center">
-                  You will be redirected to your selected Fresh Bowl branch on WhatsApp. Send the prefilled message to request your order.
+                  Sending the WhatsApp message submits an <strong>order request</strong> — the branch will confirm your order, delivery, and payment.
                 </p>
 
                 <div id="whatsappRedirectNotice" class="alert alert-success rounded-4 mt-3 mb-0 d-none" role="status">
@@ -232,6 +249,17 @@
       </section>
     </main>
 
+    <!-- Mobile Sticky Checkout Action Bar (hidden on desktop >=992px) -->
+    <div id="checkoutMobileStickyBar" class="fb-checkout-sticky-bar d-lg-none d-none" aria-label="Mobile checkout summary">
+      <div class="fb-checkout-sticky-meta">
+        <span id="checkoutStickyLabel" class="fb-checkout-sticky-label">Estimated Total</span>
+        <strong id="checkoutStickyTotal" class="fb-checkout-sticky-total">₹0</strong>
+      </div>
+      <button id="checkoutStickyPlaceOrderBtn" type="button" class="btn btn-whatsapp fb-checkout-sticky-btn">
+        <i class="fa-brands fa-whatsapp me-1"></i>Place Order on WhatsApp
+      </button>
+    </div>
+
     <footer class="site-footer">
       <div class="container">
         <div class="row g-4">
@@ -251,6 +279,7 @@
               <li><a href="shop.html">Our Menu</a></li>
               <li><a href="subscription.html">Subscriptions</a></li>
               <li><a href="about.html">About Us</a></li>
+              <li><a href="branches.html">Our Branches</a></li>
               <li><a href="cart.html">Cart</a></li>
               <li><a href="checkout.html">Checkout</a></li>
               <li><a href="contact.html">Contact</a></li>

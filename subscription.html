@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Monthly Breakfast Subscription | Fresh Bowl™ – SR Nagar</title>
+    <title>Healthy Breakfast Subscriptions | Fresh Bowl™</title>
     <meta
       name="description"
-      content="30 Days of Healthy Breakfast from Fresh Bowl™ SR Nagar. Choose Large Oats Bowl, Chocolate Oats Bowl, High Protein Oats Bowl, or PB Sandwich delivered fresh every morning."
+      content="15 & 30 Days of Healthy Breakfast from Fresh Bowl™ in SR Nagar and Pragathi Nagar. Choose Large Oats Bowl, Chocolate Oats Bowl, High Protein Oats Bowl, or PB Sandwich delivered fresh every morning."
     />
-    <meta property="og:title" content="Monthly Breakfast Subscription | Fresh Bowl™" />
+    <meta property="og:title" content="Healthy Breakfast Subscriptions | Fresh Bowl™" />
     <meta
       property="og:description"
-      content="One Item Per Day • Freshly Prepared • Delivery Included in Plan Price. Currently available at SR Nagar."
+      content="15-Day & 30-Day Plans • One Item Per Day • Freshly Prepared • Delivery Included in Plan Price. Available at SR Nagar & Pragathi Nagar."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="img/products/oats-bowl-1.webp" />
@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsive.css" />
   </head>
-  <body>
+  <body class="page-subscription">
     <div id="preloader" aria-hidden="true">
       <img src="img/icons/fresh-bowl-logo.webp" alt="Fresh Bowl logo" class="preloader-logo" />
       <p>Fresh Bowl™</p>
@@ -56,7 +56,7 @@
               <li class="nav-item"><a class="nav-link" href="shop.html">Our Menu</a></li>
               <li class="nav-item"><a class="nav-link active" href="subscription.html">Subscriptions</a></li>
               <li class="nav-item"><a class="nav-link" href="about.html">About Us</a></li>
-              <li class="nav-item"><a class="nav-link" href="index.html#branches">Our Branches</a></li>
+              <li class="nav-item"><a class="nav-link" href="branches.html">Our Branches</a></li>
               <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
             </ul>
 
@@ -82,40 +82,45 @@
         <div class="container">
           <div class="row align-items-center g-4">
             <div class="col-lg-7">
-              <span class="fb-sub-branch-pill">
-                <i class="fa-solid fa-location-dot me-1"></i>Currently Available at SR Nagar
+              <span id="subAvailabilityPill" class="fb-sub-branch-pill">
+                <i class="fa-solid fa-location-dot me-1"></i>Available at SR Nagar &amp; Pragathi Nagar
               </span>
-              <h1>Monthly Breakfast Subscription</h1>
-              <p class="fb-sub-lead">30 Days of Healthy Breakfast</p>
+              <h1>Healthy Breakfast Subscriptions</h1>
+              <p id="subDurationLead" class="fb-sub-lead">30 Days of Healthy Breakfast</p>
               <p class="fw-bold text-dark mb-2">
                 One Item Per Day • Freshly Prepared • Delivery Included in Plan Price
               </p>
-              <p class="mb-4">
-                Your favourite breakfast, delivered fresh every morning! Choose your monthly plan and delivery distance below to book directly with our SR Nagar branch on WhatsApp.
+              <p id="subHeroDesc" class="mb-4">
+                Your favourite breakfast, delivered fresh every morning! Select SR Nagar or Pragathi Nagar to view branch contact details and book your 15-day or 30-day plan on WhatsApp.
               </p>
               <div class="d-flex flex-wrap gap-2">
                 <a href="#subscriptionPlansSection" class="btn btn-primary-custom">
                   Choose Your Plan Today <i class="fa-solid fa-arrow-down ms-2"></i>
                 </a>
-                <a href="https://wa.me/919392438030" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
-                  <i class="fa-brands fa-whatsapp me-2"></i>Chat with SR Nagar
+                <a id="subHeroWaBtn" href="#" class="btn btn-whatsapp js-open-branch-modal">
+                  <i class="fa-solid fa-location-dot me-2"></i>Select Branch to Chat
                 </a>
               </div>
             </div>
             <div class="col-lg-5">
               <div class="fb-sub-hero-card">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                  <img src="img/logos/fresh-bowl-sr-nagar.webp" alt="Fresh Bowl SR Nagar logo" class="fb-branch-logo-sm" />
+                  <img id="subBranchCardLogo" src="img/icons/fresh-bowl-logo.webp" alt="Fresh Bowl logo" class="fb-branch-logo-sm" />
                   <div>
-                    <span class="eyebrow mb-0">SR Nagar Exclusive</span>
-                    <h2 class="h4 mb-0">Stall Location: SR Nagar Metro</h2>
+                    <span id="subBranchCardEyebrow" class="eyebrow mb-0">Available at Both Branches</span>
+                    <h2 id="subBranchCardLocation" class="h4 mb-0">SR Nagar &amp; Pragathi Nagar</h2>
                   </div>
                 </div>
                 <ul class="fb-branch-meta mb-0">
-                  <li><i class="fa-solid fa-calendar-check"></i><span><strong>Duration:</strong> 30 Days (1 freshly prepared item per day)</span></li>
-                  <li><i class="fa-solid fa-user"></i><span><strong>Contact:</strong> Rajashekhar – <a href="tel:+919392438030"><strong>9392438030</strong></a></span></li>
-                  <li><i class="fa-solid fa-motorcycle"></i><span><strong>0–3 KM:</strong> Free delivery • Above 3–6 KM: transparent monthly delivery included in plan price</span></li>
+                  <li><i class="fa-solid fa-calendar-check"></i><span><strong>Durations:</strong> 15 Days &amp; 30 Days (1 freshly prepared item per day)</span></li>
+                  <li><i class="fa-solid fa-user"></i><span id="subBranchCardContact"><strong>Contacts:</strong> <a href="tel:+919392438030">9392438030</a> (SR Nagar) · <a href="tel:+917286999773">7286999773</a> (Pragathi Nagar)</span></li>
+                  <li><i class="fa-solid fa-motorcycle"></i><span><strong>0–3 KM:</strong> Free delivery • Above 3–6 KM: transparent delivery included in plan price</span></li>
                 </ul>
+                <div id="subBranchCardSelectWrap" class="mt-3">
+                  <button type="button" class="btn btn-outline-custom btn-sm w-100 js-open-branch-modal">
+                    <i class="fa-solid fa-location-dot me-1"></i>Select Your Branch
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -138,11 +143,15 @@
       <!-- Interactive Distance Selector & 4 Subscription Plans -->
       <section id="subscriptionPlansSection" class="section-pad">
         <div class="container">
-          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-3">
             <div>
-              <span class="eyebrow mb-1">30-Day Plans • SR Nagar</span>
+              <span id="subPlansEyebrow" class="eyebrow mb-1">30-Day Plans • SR Nagar &amp; Pragathi Nagar</span>
               <h2 class="mb-1">Choose Your Plan Today</h2>
-              <p class="mb-0">Select your delivery distance to view total monthly prices (delivery already included).</p>
+              <p class="mb-0">Switch between 15-Day and 30-Day durations and select your delivery distance to view final plan prices (delivery already included). Displayed protein and calories are approximate values per daily serving.</p>
+            </div>
+            <div class="fb-sub-duration-bar" role="group" aria-label="Select subscription duration">
+              <button type="button" class="fb-sub-duration-btn" data-sub-duration="15" aria-pressed="false">15 Days</button>
+              <button type="button" class="fb-sub-duration-btn active" data-sub-duration="30" aria-pressed="true">30 Days</button>
             </div>
           </div>
 
@@ -158,8 +167,8 @@
           <div id="subAbove6Notice" class="alert alert-warning rounded-4 mb-4 d-none" role="status">
             <strong><i class="fa-solid fa-circle-info me-2"></i>Delivery Above 6 KM</strong>
             <p class="mb-2 mt-1">Please contact us on WhatsApp to check delivery availability.</p>
-            <a href="https://wa.me/919392438030?text=Hello%20Fresh%20Bowl!%20I%20would%20like%20to%20check%20monthly%20subscription%20delivery%20availability%20above%206%20KM%20from%20SR%20Nagar." target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp">
-              <i class="fa-brands fa-whatsapp me-1"></i>Contact SR Nagar on WhatsApp
+            <a id="subAbove6WaBtn" href="#" class="btn btn-sm btn-whatsapp js-open-branch-modal">
+              <i class="fa-solid fa-location-dot me-1"></i>Select Branch to Check on WhatsApp
             </a>
           </div>
 
@@ -174,12 +183,12 @@
           <div class="row g-4 align-items-center">
             <div class="col-lg-5">
               <span class="eyebrow mb-1">Transparent Pricing</span>
-              <h2 class="mb-3">Monthly Subscription Delivery Policy</h2>
+              <h2 class="mb-3">Subscription Delivery Policy</h2>
               <p class="mb-2">
-                All monthly plan prices dynamically displayed above already include the applicable monthly delivery charge. No hidden or duplicate charges are added.
+                All subscription prices dynamically displayed above already include the applicable duration-based delivery charge (50% of the 30-day delivery charge for 15-day plans). No hidden or duplicate charges are added.
               </p>
               <p class="small text-muted mb-0">
-                Note: The regular ₹100 minimum purchase free-delivery rule applies only to individual food orders and is separate from monthly breakfast subscriptions.
+                Note: The regular ₹100 minimum purchase free-delivery rule applies only to individual food orders and is separate from 15-day and 30-day breakfast subscriptions.
               </p>
             </div>
             <div class="col-lg-7">
@@ -188,11 +197,11 @@
                   <thead class="table-light">
                     <tr>
                       <th class="px-4 py-3">Delivery Distance</th>
-                      <th class="px-4 py-3 text-end">Monthly Delivery Charge</th>
+                      <th id="subDeliveryChargeColHead" class="px-4 py-3 text-end">30 Days Delivery Charge</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr><td class="px-4 py-3">0–3 KM</td><td class="px-4 py-3 text-end fw-bold text-success">Free</td></tr>
+                  <tbody id="subDeliveryPolicyTableBody">
+                    <tr><td class="px-4 py-3">0–3 KM</td><td class="px-4 py-3 text-end fw-bold text-success">₹0 (Free)</td></tr>
                     <tr><td class="px-4 py-3">Above 3–4 KM</td><td class="px-4 py-3 text-end fw-bold">₹549</td></tr>
                     <tr><td class="px-4 py-3">Above 4–5 KM</td><td class="px-4 py-3 text-end fw-bold">₹699</td></tr>
                     <tr><td class="px-4 py-3">Above 5–6 KM</td><td class="px-4 py-3 text-end fw-bold">₹849</td></tr>
@@ -209,14 +218,21 @@
       <section id="subscriptionBookingSection" class="section-pad">
         <div class="container">
           <div class="section-heading text-center">
-            <span class="eyebrow">Book Your 30-Day Plan</span>
-            <h2>Monthly Subscription Booking</h2>
-            <p>Confirm your delivery distance and start date below, then send your booking request to SR Nagar on WhatsApp.</p>
+            <span class="eyebrow">Book Your Plan</span>
+            <h2>Breakfast Subscription Booking</h2>
+            <p id="subBookingDesc">Select SR Nagar or Pragathi Nagar below, confirm your plan duration, delivery distance, and start date, and send your booking request on WhatsApp.</p>
           </div>
 
           <form id="subscriptionBookingForm" novalidate>
             <div class="checkout-grid">
               <div class="checkout-card">
+                <span class="eyebrow mb-1">Step 1</span>
+                <h3 class="mb-2">Select Subscription Branch</h3>
+                <div id="subBookingBranchCards" class="fb-sub-branch-grid mb-4" role="radiogroup" aria-label="Select subscription branch"></div>
+                <div id="subNoBranchAlert" class="alert alert-warning mb-4 d-none" role="alert">
+                  Please select either <strong>Near SR Nagar</strong> or <strong>Near Pragathi Nagar</strong> before booking your subscription.
+                </div>
+
                 <h3>Subscriber &amp; Plan Details</h3>
                 <div class="row g-3">
                   <div class="col-md-6">
@@ -239,6 +255,13 @@
                     </select>
                   </div>
                   <div class="col-md-6">
+                    <label for="subDurationSelect" class="form-label">Subscription Duration *</label>
+                    <select id="subDurationSelect" class="form-select" required>
+                      <option value="15">15 Days (15 Servings)</option>
+                      <option value="30" selected>30 Days (30 Servings)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
                     <label for="subDistanceSelect" class="form-label">Confirm Delivery Distance *</label>
                     <select id="subDistanceSelect" class="form-select" required>
                       <option value="0-3">0–3 KM (Free delivery)</option>
@@ -247,15 +270,16 @@
                       <option value="5-6">Above 5–6 KM (+₹849 delivery)</option>
                       <option value="above-6">Above 6 KM (Confirm on WhatsApp)</option>
                     </select>
+                    <small id="subDistanceBranchHint" class="form-text text-muted d-block mt-1">Select SR Nagar or Pragathi Nagar above to confirm distance.</small>
                   </div>
                   <div class="col-md-6">
                     <label for="subStartDate" class="form-label">Preferred Start Date *</label>
                     <input id="subStartDate" type="date" class="form-control" required />
                     <div class="invalid-feedback">Please select your preferred start date.</div>
                   </div>
-                  <div class="col-md-6">
-                    <label class="form-label">Branch</label>
-                    <input type="text" class="form-control" value="SR Nagar (SR Nagar Metro)" readonly />
+                  <div class="col-12">
+                    <label for="subBranchInput" class="form-label">Branch</label>
+                    <input id="subBranchInput" type="text" class="form-control" value="Select a branch above" readonly />
                   </div>
                   <div class="col-12">
                     <label for="subCustAddress" class="form-label">Delivery Address *</label>
@@ -277,25 +301,26 @@
                 <span class="eyebrow mb-1">Plan Summary</span>
                 <h3>Subscription Summary</h3>
 
-                <div class="summary-line"><span>Selected Branch</span><strong>SR Nagar</strong></div>
+                <div class="summary-line"><span>Selected Branch</span><strong id="subSummaryBranch">Not selected</strong></div>
                 <div class="summary-line"><span>Selected Plan</span><strong id="subSummaryPlan">Large Oats Bowl</strong></div>
-                <div class="summary-line"><span>Duration</span><strong>30 Days</strong></div>
-                <div class="summary-line"><span>Quantity</span><strong id="subSummaryQty">1 Bowl Per Day</strong></div>
-                <div class="summary-line"><span>Base Subscription Price</span><strong id="subSummaryBase">₹2,800</strong></div>
-                <div class="summary-line"><span>Monthly Delivery Charge</span><strong id="subSummaryDelivery">Free (0–3 KM)</strong></div>
-                <div class="summary-line total"><span>Final Subscription Total</span><strong id="subSummaryTotal">₹2,800</strong></div>
+                <div class="summary-line"><span>Subscription Duration</span><strong id="subSummaryDuration">30 Days</strong></div>
+                <div class="summary-line"><span>Total Servings</span><strong id="subSummaryServings">30 Servings</strong></div>
+                <div class="summary-line"><span>Quantity</span><strong id="subSummaryQty">One Item Per Day</strong></div>
+                <div class="summary-line"><span>Base Plan Price</span><strong id="subSummaryBase">₹2,800</strong></div>
+                <div class="summary-line"><span>Delivery Charge</span><strong id="subSummaryDelivery">₹0 (Free 0–3 KM)</strong></div>
+                <div class="summary-line total"><span>Final Subscription Price</span><strong id="subSummaryTotal">₹2,800</strong></div>
 
                 <button id="subSubmitBtn" type="submit" class="btn btn-whatsapp w-100 mt-3">
                   <i class="fa-brands fa-whatsapp me-2"></i>Book Subscription on WhatsApp
                 </button>
-                <p class="small text-muted mt-3 mb-0 text-center">
-                  Delivery distance, start date, and payment arrangements will be confirmed by Rajashekhar (9392438030) on WhatsApp.
+                <p id="subSubmitNote" class="small text-muted mt-3 mb-0 text-center">
+                  Select SR Nagar or Pragathi Nagar above. Final confirmation and payment details are handled via WhatsApp.
                 </p>
 
                 <div id="subWhatsAppNotice" class="alert alert-success rounded-4 mt-3 mb-0 d-none" role="status">
-                  <strong><i class="fa-brands fa-whatsapp me-1"></i>WhatsApp Opened for SR Nagar</strong>
+                  <strong><i class="fa-brands fa-whatsapp me-1"></i><span id="subNoticeBranchTitle">WhatsApp Opened</span></strong>
                   <p class="small text-dark mb-2 mt-1">
-                    Please press <strong>Send</strong> in WhatsApp to submit your subscription request. Your subscription is confirmed once verified by our SR Nagar team.
+                    Please press <strong>Send</strong> in WhatsApp to submit your subscription request. Your subscription is confirmed once verified by our <span id="subNoticeBranchName">branch</span> team.
                   </p>
                   <a id="subWhatsAppRetryLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp">
                     Open WhatsApp Again
@@ -331,6 +356,7 @@
               <li><a href="shop.html">Our Menu</a></li>
               <li><a href="subscription.html">Subscriptions</a></li>
               <li><a href="about.html">About Us</a></li>
+              <li><a href="branches.html">Our Branches</a></li>
               <li><a href="cart.html">Cart</a></li>
               <li><a href="checkout.html">Checkout</a></li>
               <li><a href="contact.html">Contact</a></li>

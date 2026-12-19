@@ -15,6 +15,10 @@
     padding-bottom: 112px;
   }
 
+  body.page-checkout.has-checkout-sticky {
+    padding-bottom: calc(122px + env(safe-area-inset-bottom, 0px));
+  }
+
   .hero-grid,
   .story-grid,
   .cta-banner,
@@ -26,8 +30,11 @@
     padding: 36px 0 48px;
   }
 
-  .cart-summary {
+  .cart-summary,
+  .checkout-summary-card {
     position: static;
+    max-height: none;
+    overflow: visible;
   }
 
   .fb-sticky-cart {
@@ -51,6 +58,10 @@
 
   body.has-sticky-cart .back-to-top {
     bottom: 186px;
+  }
+
+  body.page-checkout .back-to-top {
+    bottom: calc(126px + env(safe-area-inset-bottom, 0px));
   }
 
   .navbar-collapse {
@@ -154,6 +165,28 @@
     padding: 20px;
   }
 
+  body.page-checkout .checkout-section {
+    padding: 18px 0 36px;
+  }
+
+  body.page-checkout .checkout-grid {
+    gap: 16px;
+  }
+
+  body.page-checkout .checkout-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  body.page-checkout .checkout-card h3 {
+    font-size: 1.04rem;
+    margin-bottom: 12px;
+  }
+
+  body.page-checkout .fb-toast-container {
+    bottom: calc(126px + env(safe-area-inset-bottom, 0px));
+  }
+
   .fb-toast-container {
     top: auto;
     bottom: 84px;
@@ -225,5 +258,14 @@
   .fb-sort-btn {
     padding: 0 10px;
     font-size: 12.5px;
+  }
+
+  .fb-checkout-sticky-total {
+    font-size: 14px;
+  }
+
+  .fb-checkout-sticky-btn {
+    padding: 8px 11px;
+    font-size: 12px;
   }
 }

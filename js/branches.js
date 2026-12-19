@@ -20,7 +20,11 @@
       freeDeliveryMinOrder: 100,
       deliveryText: "Free home delivery within 3 km (minimum purchase ₹100).",
       logo: "img/logos/fresh-bowl-sr-nagar.webp",
-      tagline: "Eat Healthy • Live Healthy"
+      tagline: "Eat Healthy • Live Healthy",
+      locationLabel: "Stall Location: SR Nagar Metro",
+      subscriptionTitle: "SR Nagar Monthly Subscriptions",
+      contactName: "Rajashekhar",
+      contactDisplay: "Rajashekhar – 9392438030"
     },
     "pragathi-nagar": {
       id: "pragathi-nagar",
@@ -34,7 +38,11 @@
       freeDeliveryMinOrder: 100,
       deliveryText: "Free home delivery within 3 km (minimum purchase ₹100).",
       logo: "img/logos/fresh-bowl-pragathi-nagar.webp",
-      tagline: "Wholesome Meals • Fresh Fruits • Better You"
+      tagline: "Wholesome Meals • Fresh Fruits • Better You",
+      locationLabel: "Location: Pragathi Nagar",
+      subscriptionTitle: "Pragathi Nagar Monthly Subscriptions",
+      contactName: "Pragathi Nagar Branch",
+      contactDisplay: "7286999773"
     }
   };
 

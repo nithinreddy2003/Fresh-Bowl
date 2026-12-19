@@ -204,14 +204,18 @@
         </span>
         <span>Cart</span>
       </a>
-      <button type="button" class="fb-mobile-nav-item js-open-branch-modal">
+      <a href="branches.html" class="fb-mobile-nav-item ${page === "branches.html" ? "active" : ""}">
         <i class="fa-solid fa-location-dot"></i>
         <span>Branches</span>
-      </button>`;
+      </a>`;
     document.body.appendChild(nav);
   }
 
   function ensureFloatingWhatsApp() {
+    if (getActivePage() === "checkout.html") {
+      document.getElementById("fbFloatingWa")?.remove();
+      return;
+    }
     if (document.getElementById("fbFloatingWa")) return;
     const btn = document.createElement("button");
     btn.id = "fbFloatingWa";
@@ -229,6 +233,45 @@
       global.open(branch.whatsappUrl, "_blank", "noopener,noreferrer");
     });
     document.body.appendChild(btn);
+    syncFloatingWhatsAppAvoidance();
+  }
+
+  function syncFloatingWhatsAppAvoidance() {
+    const btn = document.getElementById("fbFloatingWa");
+    if (!btn) return;
+    if (getActivePage() !== "subscription.html") {
+      btn.classList.remove("is-clear-avoid");
+      return;
+    }
+
+    const targets = [
+      document.getElementById("subSummaryTotal"),
+      document.getElementById("subSubmitBtn"),
+      document.querySelector("#subscriptionBookingForm aside.checkout-card")
+    ].filter(Boolean);
+
+    if (!targets.length || typeof btn.getBoundingClientRect !== "function") {
+      btn.classList.remove("is-clear-avoid");
+      return;
+    }
+
+    const wasHidden = btn.classList.contains("is-clear-avoid");
+    if (wasHidden) btn.classList.remove("is-clear-avoid");
+    const waRect = btn.getBoundingClientRect();
+    const pad = 12;
+
+    const overlaps = targets.some((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r || (r.width === 0 && r.height === 0)) return false;
+      return !(
+        waRect.right + pad < r.left ||
+        waRect.left - pad > r.right ||
+        waRect.bottom + pad < r.top ||
+        waRect.top - pad > r.bottom
+      );
+    });
+
+    btn.classList.toggle("is-clear-avoid", overlaps);
   }
 
   function syncFloatingWhatsApp() {
@@ -347,6 +390,19 @@
     });
   }
 
+  function renderNutritionStrip(product) {
+    const nutrition = product?.nutrition;
+    if (!nutrition) return "";
+    const itemHtml = `<i class="fa-solid fa-dumbbell" aria-hidden="true"></i> ${escapeHtml(nutrition.protein)} <span class="fb-nutrition-dot" aria-hidden="true">•</span> <i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i> ${escapeHtml(nutrition.calories)}`;
+    return `
+      <div class="fb-nutrition-strip" aria-label="${escapeHtml(nutrition.serving)}: ${escapeHtml(nutrition.protein)}, ${escapeHtml(nutrition.calories)}">
+        <div class="fb-nutrition-track">
+          <span class="fb-nutrition-item">${itemHtml}</span>
+          <span class="fb-nutrition-item fb-nutrition-dup" aria-hidden="true">${itemHtml}</span>
+        </div>
+      </div>`;
+  }
+
   function renderProductCard(product, branchId) {
     const available = global.FreshBowlProducts.isAvailable(product, branchId);
     const priceDisplay = global.FreshBowlProducts.formatPriceDisplay(product, branchId);
@@ -365,6 +421,7 @@
     const primaryImg = escapeHtml(product.images[0]);
     const secondaryImg = escapeHtml(product.images[1] || product.images[0]);
     const detailHref = `product-details.html?id=${encodeURIComponent(product.id)}`;
+    const nutritionStripHtml = renderNutritionStrip(product);
 
     return `
       <article class="product-card fb-product-card ${available ? "" : "is-unavailable"}" data-product-id="${escapeHtml(product.id)}">
@@ -378,7 +435,7 @@
             <span class="fb-product-cat">${escapeHtml(product.categoryLabel)}</span>
             <h3 class="fb-product-title">
               <a href="${detailHref}">${escapeHtml(product.name)}</a>
-            </h3>
+            </h3>${nutritionStripHtml}
             <p class="fb-product-ingredients">${escapeHtml(shortIngredients)}</p>
           </div>
           <div class="fb-product-footer">
@@ -492,7 +549,11 @@
       syncBranchUI();
       syncStickyCartBar();
       syncProductCards();
+      syncFloatingWhatsAppAvoidance();
     });
+
+    global.addEventListener("scroll", syncFloatingWhatsAppAvoidance, { passive: true });
+    global.addEventListener("resize", syncFloatingWhatsAppAvoidance, { passive: true });
 
     global.addEventListener("freshbowl:cart-changed", () => {
       syncCartUI();
@@ -507,6 +568,7 @@
     closeBranchModal,
     syncBranchUI,
     syncCartUI,
+    renderNutritionStrip,
     renderProductCard,
     initSharedUI
   };

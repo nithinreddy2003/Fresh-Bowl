@@ -14,7 +14,7 @@ Fresh Bowl™ is a static, mobile-first healthy food ordering website with centr
 - **Persistent Cart (`js/cart.js`):** Stores only product IDs and quantities in `localStorage`; live prices are always recalculated from the catalogue.
 - **WhatsApp Order Routing (`js/whatsapp.js`):** Formats a clean order summary and redirects directly to the selected branch's WhatsApp (`wa.me/919392438030` or `wa.me/917286999773`).
 - **Delivery Policy:** Free home delivery within 3 km (minimum purchase ₹100). Orders below ₹100 are still accepted, with delivery arrangements confirmed via WhatsApp.
-- **Monthly Breakfast Subscriptions (`subscription.html`, `js/subscription.js`):** 30-day breakfast plans exclusively at SR Nagar with distance-based monthly pricing.
+- **Monthly Breakfast Subscriptions (`subscription.html`, `js/subscription.js`):** 30-day breakfast plans dynamically routed for both SR Nagar and Pragathi Nagar branches with distance-based monthly pricing.
 - **Mobile-First UX:** Responsive grids, hover secondary images on desktop, mobile bottom navigation bar, sticky cart summary bar, and floating WhatsApp button.
 
 ---
@@ -39,7 +39,7 @@ Fresh Bowl™ is a static, mobile-first healthy food ordering website with centr
 Fresh Bowl/
 ├── index.html               # Homepage
 ├── shop.html                # Full menu with search, category filters & sorting
-├── subscription.html        # 30-day Monthly Breakfast Subscription (SR Nagar)
+├── subscription.html        # 30-day Monthly Breakfast Subscription (SR Nagar & Pragathi Nagar)
 ├── product-details.html     # Dynamic item details (?id=<product-id>)
 ├── cart.html                # Shopping cart & quantity management
 ├── checkout.html            # Branch selector, delivery details & WhatsApp checkout

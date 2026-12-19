@@ -37,6 +37,11 @@
         "Honey"
       ],
       allergens: ["Milk", "Tree Nuts"],
+      nutrition: {
+        protein: "16g Protein",
+        calories: "350 kcal",
+        serving: "Approximate per serving"
+      },
       description:
         "A lighter serving of wholesome oats in milk, topped with chia seeds, fresh banana, pomegranate, nuts & dry fruits, and honey.",
       images: [
@@ -68,6 +73,11 @@
         "Honey"
       ],
       allergens: ["Milk", "Tree Nuts"],
+      nutrition: {
+        protein: "23g Protein",
+        calories: "500 kcal",
+        serving: "Approximate per serving"
+      },
       description:
         "Our classic generous portion of wholesome oats bowl prepared fresh with milk, chia seeds, sliced banana, pomegranate, nuts & dry fruits, and natural honey.",
       images: [
@@ -99,6 +109,11 @@
         "Honey"
       ],
       allergens: ["Milk", "Tree Nuts"],
+      nutrition: {
+        protein: "25g Protein",
+        calories: "500 kcal",
+        serving: "Approximate per serving"
+      },
       description:
         "Rich chocolate oats blended with milk and finished with chia seeds, fresh banana, pomegranate, nuts & dry fruits, and honey.",
       images: [
@@ -121,6 +136,7 @@
         "pragathi-nagar": true
       },
       ingredients: [
+        "MB Whey Protein",
         "Oats",
         "Milk",
         "Banana",
@@ -131,6 +147,11 @@
         "Honey"
       ],
       allergens: ["Milk", "Peanuts", "Tree Nuts"],
+      nutrition: {
+        protein: "35g Protein",
+        calories: "650 kcal",
+        serving: "Approximate per serving"
+      },
       description:
         "Filling oats paired with milk, creamy peanut butter, banana, crisp apple, chia seeds, nuts & dry fruits, and honey.",
       images: [
@@ -161,6 +182,11 @@
         "Honey"
       ],
       allergens: ["Wheat (Gluten)", "Peanuts", "Tree Nuts"],
+      nutrition: {
+        protein: "18g Protein",
+        calories: "350 kcal",
+        serving: "Approximate per serving"
+      },
       description:
         "Two brown bread slices layered with peanut butter, fresh banana, apple, crunchy nuts & dry fruits, and a touch of honey.",
       images: [
@@ -184,6 +210,11 @@
       },
       ingredients: ["Fresh Ragi Java"],
       allergens: [],
+      nutrition: {
+        protein: "3g Protein",
+        calories: "120 kcal",
+        serving: "Approximate per 200 ml serving"
+      },
       description:
         "Traditional freshly prepared Ragi Java — a light, comforting, and wholesome daily drink.",
       images: [
@@ -207,6 +238,11 @@
       },
       ingredients: ["1 Fresh Boiled Egg"],
       allergens: ["Eggs"],
+      nutrition: {
+        protein: "6g Protein",
+        calories: "78 kcal",
+        serving: "Approximate per 1 egg serving"
+      },
       description:
         "Freshly boiled egg — a simple, clean, and convenient everyday snack or bowl add-on.",
       images: [
