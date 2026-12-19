@@ -2788,8 +2788,7 @@ body.page-subscription #subscriptionBookingSection {
   font-size: 0.82rem;
 }
 
-.fb-sub-distance-bar,
-.fb-sub-duration-bar {
+.fb-sub-distance-bar {
   display: flex;
   flex-wrap: nowrap;
   gap: 8px;
@@ -2799,17 +2798,7 @@ body.page-subscription #subscriptionBookingSection {
   padding: 2px 0;
 }
 
-.fb-sub-duration-bar {
-  display: inline-flex;
-  background: var(--fb-white);
-  border: 1.5px solid var(--fb-line);
-  border-radius: 999px;
-  padding: 4px;
-  gap: 4px;
-}
-
-.fb-sub-distance-bar::-webkit-scrollbar,
-.fb-sub-duration-bar::-webkit-scrollbar {
+.fb-sub-distance-bar::-webkit-scrollbar {
   display: none;
 }
 
@@ -2825,25 +2814,61 @@ body.page-subscription #subscriptionBookingSection {
   font-weight: 700;
 }
 
-.fb-sub-duration-btn {
+.fb-sub-distance-btn:hover,
+.fb-sub-distance-btn.active {
+  background: var(--fb-dark-green);
+  border-color: var(--fb-dark-green);
+  color: var(--fb-white);
+}
+
+.fb-sub-duration-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.fb-sub-duration-bar {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   flex: 0 0 auto;
-  white-space: nowrap;
-  border: none;
-  background: transparent;
-  color: var(--fb-text);
+  min-width: 236px;
+  max-width: 100%;
+  background: var(--fb-white);
+  border: 1.5px solid var(--fb-line);
   border-radius: 999px;
-  padding: 7px 18px;
-  font-size: 13px;
+  padding: 4px;
+  gap: 4px;
+  overflow: visible;
+}
+
+.fb-sub-duration-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 110px;
+  height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fb-cream);
+  color: var(--fb-text);
+  font-size: 13.5px;
   font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.fb-sub-distance-btn:hover,
-.fb-sub-distance-btn.active,
-.fb-sub-duration-btn:hover,
+.fb-sub-duration-btn:hover:not(.active) {
+  background: rgba(139, 195, 74, 0.16);
+  color: var(--fb-dark-green);
+}
+
 .fb-sub-duration-btn.active {
   background: var(--fb-dark-green);
-  border-color: var(--fb-dark-green);
   color: var(--fb-white);
 }
 
