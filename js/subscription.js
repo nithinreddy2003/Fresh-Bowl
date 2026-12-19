@@ -415,6 +415,8 @@
     mobile,
     address,
     startDate,
+    referralSource,
+    gymName,
     instructions
   }) {
     const branch = resolveBranch(branchId);
@@ -455,6 +457,15 @@
       `Delivery Charge: ${deliveryText}`,
       `Final Subscription Price: ${formatRupees(totalPrice)}`
     );
+
+    const cleanReferral = String(referralSource || "").trim();
+    const cleanGymName = String(gymName || "").trim();
+    if (duration.days === 30 && cleanReferral) {
+      lines.push(`How did you hear about us?: ${cleanReferral}`);
+      if (cleanReferral === "GYM" && cleanGymName) {
+        lines.push(`Gym Name: ${cleanGymName}`);
+      }
+    }
 
     const cleanNotes = String(instructions || "").trim();
     if (cleanNotes) {
@@ -623,6 +634,10 @@
     const startDateInput = document.getElementById("subStartDate");
     const addonGroup = document.getElementById("subAddonGroup");
     const addonError = document.getElementById("subAddonError");
+    const referralGroup = document.getElementById("subReferralGroup");
+    const referralSourceSelect = document.getElementById("subReferralSource");
+    const gymNameGroup = document.getElementById("subGymNameGroup");
+    const gymNameInput = document.getElementById("subGymName");
     const form = document.getElementById("subscriptionBookingForm");
     const submitBtn = document.getElementById("subSubmitBtn");
     const bookingSection = document.getElementById("subscriptionBookingSection");
@@ -661,6 +676,36 @@
       });
       addonError?.classList.add("d-none");
       addonGroup?.classList.remove("is-invalid-group");
+    }
+
+    function clearGymNameField() {
+      if (gymNameInput) {
+        gymNameInput.value = "";
+        gymNameInput.required = false;
+        gymNameInput.classList.remove("is-invalid");
+      }
+      gymNameGroup?.classList.add("d-none");
+    }
+
+    function syncReferralControls() {
+      const is30Day = activeDuration === 30;
+      if (referralGroup) {
+        referralGroup.classList.toggle("d-none", !is30Day);
+      }
+      if (referralSourceSelect) {
+        referralSourceSelect.required = is30Day;
+        if (!is30Day) {
+          referralSourceSelect.value = "";
+          referralSourceSelect.classList.remove("is-invalid");
+        }
+      }
+      const showGym = is30Day && referralSourceSelect?.value === "GYM";
+      if (showGym) {
+        gymNameGroup?.classList.remove("d-none");
+        if (gymNameInput) gymNameInput.required = true;
+      } else {
+        clearGymNameField();
+      }
     }
 
     function syncAddonControls() {
@@ -1034,6 +1079,7 @@
     function revalidateOfferAndUI() {
       syncDurationControls();
       syncAddonControls();
+      syncReferralControls();
       syncBranchContent();
       renderPlanCards();
       syncBookingSummary();
@@ -1124,11 +1170,18 @@
         mobile: document.getElementById("subCustMobile"),
         address: document.getElementById("subCustAddress"),
         startDate: startDateInput,
+        referralSource: referralSourceSelect,
+        gymName: gymNameInput,
         instructions: document.getElementById("subInstructions")
       };
 
       Object.values(fields).forEach((el) => {
         el?.addEventListener("input", () => el.classList.remove("is-invalid"));
+        el?.addEventListener("change", () => el.classList.remove("is-invalid"));
+      });
+
+      referralSourceSelect?.addEventListener("change", () => {
+        syncReferralControls();
       });
 
       form.addEventListener("submit", (event) => {
@@ -1185,6 +1238,29 @@
           addonGroup?.classList.remove("is-invalid-group");
         }
 
+        const is30DayBooking = activeDuration === 30;
+        const referralSourceVal = is30DayBooking
+          ? (referralSourceSelect?.value || "").trim()
+          : "";
+        const validReferralSources = ["Social Media", "GYM", "Friends", "Others"];
+        if (is30DayBooking && !validReferralSources.includes(referralSourceVal)) {
+          referralSourceSelect?.classList.add("is-invalid");
+          valid = false;
+        } else {
+          referralSourceSelect?.classList.remove("is-invalid");
+        }
+
+        const gymNameVal =
+          is30DayBooking && referralSourceVal === "GYM"
+            ? (gymNameInput?.value || "").trim()
+            : "";
+        if (is30DayBooking && referralSourceVal === "GYM" && gymNameVal.length < 2) {
+          gymNameInput?.classList.add("is-invalid");
+          valid = false;
+        } else {
+          gymNameInput?.classList.remove("is-invalid");
+        }
+
         const formDistanceId = distanceSelect ? distanceSelect.value : activeDistanceId;
         if (formDistanceId === "above-6") {
           global.FreshBowlUI.showToast(
@@ -1220,6 +1296,8 @@
           mobile: mobileCheck.formatted,
           address: addressVal,
           startDate: startDateVal,
+          referralSource: referralSourceVal,
+          gymName: gymNameVal,
           instructions: fields.instructions?.value || ""
         });
 

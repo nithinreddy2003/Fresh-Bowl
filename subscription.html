@@ -311,6 +311,22 @@
                     <textarea id="subCustAddress" class="form-control" rows="2" placeholder="House/Flat no., building, street, area, landmark" required></textarea>
                     <div class="invalid-feedback">Please enter your complete delivery address.</div>
                   </div>
+                  <div id="subReferralGroup" class="col-md-6">
+                    <label for="subReferralSource" class="form-label">How did you hear about us? *</label>
+                    <select id="subReferralSource" class="form-select" required>
+                      <option value="">Select an option</option>
+                      <option value="Social Media">Social Media</option>
+                      <option value="GYM">GYM</option>
+                      <option value="Friends">Friends</option>
+                      <option value="Others">Others</option>
+                    </select>
+                    <div class="invalid-feedback">Please select how you heard about us.</div>
+                  </div>
+                  <div id="subGymNameGroup" class="col-md-6 d-none">
+                    <label for="subGymName" class="form-label">Gym Name *</label>
+                    <input id="subGymName" type="text" class="form-control" placeholder="Enter your gym name" />
+                    <div class="invalid-feedback">Please enter your gym name.</div>
+                  </div>
                   <div class="col-12">
                     <label for="subInstructions" class="form-label">Optional Delivery Instructions</label>
                     <textarea id="subInstructions" class="form-control" rows="2" placeholder="Preferred morning time slot or delivery notes"></textarea>
