@@ -2895,17 +2895,12 @@ body.page-subscription #subscriptionBookingSection {
   height: 100%;
   min-width: 0;
   background: var(--fb-white);
-  border: 1.5px solid var(--fb-line);
-  border-radius: 14px;
+  border: 1px solid var(--fb-line);
+  border-radius: 12px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   box-shadow: 0 4px 14px rgba(23, 37, 27, 0.04);
-}
-
-.fb-sub-card.is-selected {
-  border-color: var(--fb-dark-green);
-  box-shadow: var(--fb-shadow);
 }
 
 .fb-sub-media {

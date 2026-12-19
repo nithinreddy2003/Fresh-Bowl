@@ -531,7 +531,7 @@
     }
 
     return `
-      <article class="fb-sub-card ${options.isSelected ? "is-selected" : ""}">
+      <article class="fb-sub-card">
         <a href="${href}" class="fb-sub-media d-block">
           <span class="badge-soft">${escapeHtml(duration.label)}</span>
           <img src="${escapeHtml(livePlan.image)}" alt="${escapeHtml(livePlan.name)}" loading="lazy" />
@@ -940,7 +940,6 @@
           return renderCompactSubscriptionCard(plan, dur.days, {
             buttonMode: "select",
             distanceId: displayTier.id,
-            isSelected: selectedPlanId === plan.id,
             deliveryMeta: `${tier.label} • Free Delivery Within 3 KM`,
             priceDisplay,
             breakdownText: pricing.offer.eligible || pricing.deliveryCharge > 0 || isAbove6
