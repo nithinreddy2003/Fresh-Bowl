@@ -79,6 +79,12 @@
       id: "ragi-java",
       label: "Ragi Java",
       displayLabel: "Ragi Java — FREE"
+    },
+    {
+      id: "both-alternating",
+      label: "Both (Alternatively)",
+      displayLabel: "Both (Alternatively) — FREE",
+      scheduleNote: "Day 1: Boiled Egg, Day 2: Ragi Java (alternating daily)"
     }
   ];
 
@@ -449,6 +455,9 @@
         `Offer Plan Price: ${formatRupees(basePrice)} (${offer.savingsTag})`,
         `Complimentary Add-on: ${selectedAddon ? selectedAddon.displayLabel : offer.addonTag}`
       );
+      if (selectedAddon?.scheduleNote) {
+        lines.push(`Add-on Schedule: ${selectedAddon.scheduleNote}`);
+      }
     } else {
       lines.push(`Base Plan Price: ${formatRupees(basePrice)}`);
     }
@@ -817,7 +826,6 @@
     function syncBranchContent() {
       const branch = global.FreshBowlBranches.getSelected();
       const dur = getDurationConfig(activeDuration);
-      const pillEl = document.getElementById("subAvailabilityPill");
       const heroDescEl = document.getElementById("subHeroDesc");
       const heroWaBtn = document.getElementById("subHeroWaBtn");
       const cardLogoEl = document.getElementById("subBranchCardLogo");
@@ -836,9 +844,6 @@
       const noticeNameEl = document.getElementById("subNoticeBranchName");
 
       if (branch) {
-        if (pillEl) {
-          pillEl.innerHTML = `<i class="fa-solid fa-location-dot me-1"></i>Currently Available at ${escapeHtml(branch.name)}`;
-        }
         if (heroDescEl) {
           heroDescEl.textContent = `Your favourite breakfast, delivered fresh every morning! Choose a 15-day or 30-day plan and delivery distance below to book directly with our ${branch.name} branch on WhatsApp.`;
         }
@@ -894,9 +899,6 @@
         if (noticeNameEl) noticeNameEl.textContent = branch.name;
         noBranchAlertEl?.classList.add("d-none");
       } else {
-        if (pillEl) {
-          pillEl.innerHTML = `<i class="fa-solid fa-location-dot me-1"></i>Available at SR Nagar &amp; Pragathi Nagar`;
-        }
         if (heroDescEl) {
           heroDescEl.textContent =
             "Your favourite breakfast, delivered fresh every morning! Select SR Nagar or Pragathi Nagar to view branch contact details and book your 15-day or 30-day plan on WhatsApp.";

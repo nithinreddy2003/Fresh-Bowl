@@ -42,6 +42,34 @@
       expiryDate: null
     },
     {
+      id: "good-mood-good-food",
+      eyebrow: "EAT HEALTHY • LIVE HEALTHY",
+      heading: "Good Mood. Good Food.",
+      subheading: "Fresh Bowls. Healthy Bites. Happy You.",
+      description: "Freshly prepared oats bowls, wholesome sandwiches and healthy favourites delivered to your doorstep.",
+      backgroundColor: "#F6F4E6",
+      textColor: "#17251B",
+      eyebrowColor: "#2E7D32",
+      headingColor: "#075E20",
+      subheadingColor: "#2E7D32",
+      descriptionColor: "#3B4A3E",
+      ctaBg: "#075E20",
+      ctaColor: "#FFFFFF",
+      ctaText: "Explore Our Menu →",
+      ctaUrl: "shop.html",
+      isDark: false,
+      isPrimaryHeading: true,
+      images: [
+        { src: "img/products/oats-bowl-1.webp", alt: "Fresh Bowl Large Oats Bowl with fruits, seeds and honey", role: "main" },
+        { src: "img/products/chocolate-oats-bowl-1.webp", alt: "Fresh Bowl Chocolate Oats Bowl", role: "addon" },
+        { src: "img/products/nutri-sandwich-1.webp", alt: "Fresh Bowl Nutri Sandwich with brown bread, banana and peanut butter", role: "addon" }
+      ],
+      displayOrder: 2,
+      active: true,
+      startDate: null,
+      expiryDate: null
+    },
+    {
       id: "subscription-savings",
       eyebrow: "30 DAYS OF HEALTHY BREAKFAST",
       heading: "Save ₹200",
@@ -63,7 +91,7 @@
         { src: "img/products/chocolate-oats-bowl-1.webp", alt: "Chocolate Oats Bowl 30-day plan", role: "addon" },
         { src: "img/products/high-protein-oats-bowl-1.webp", alt: "High Protein Oats Bowl 30-day plan", role: "addon" }
       ],
-      displayOrder: 2,
+      displayOrder: 3,
       active: true,
       startDate: null,
       expiryDate: null
@@ -90,7 +118,7 @@
         { src: "img/products/oats-bowl-2.webp", alt: "Fresh Bowl Large Oats Bowl", role: "addon" },
         { src: "img/products/chocolate-oats-bowl-2.webp", alt: "Fresh Bowl Chocolate Oats Bowl", role: "addon" }
       ],
-      displayOrder: 3,
+      displayOrder: 4,
       active: true,
       startDate: null,
       expiryDate: null
@@ -117,7 +145,7 @@
         { src: "img/products/nutri-sandwich-2.webp", alt: "Fresh Bowl Nutri Sandwich", role: "addon" },
         { src: "img/products/ragi-java-2.webp", alt: "Fresh Bowl Ragi Java", role: "addon" }
       ],
-      displayOrder: 4,
+      displayOrder: 5,
       active: true,
       startDate: null,
       expiryDate: null
@@ -252,6 +280,8 @@
         }
       </div>`;
 
+    const headingTag = banner.isPrimaryHeading && !isClone ? "h1" : "h2";
+
     return `
       <article
         class="fb-promo-slide ${banner.isDark ? "is-dark" : ""}"
@@ -262,7 +292,7 @@
         <div class="fb-promo-copy">
           <span class="fb-promo-eyebrow">${escapeHtml(banner.eyebrow)}</span>
           <div class="fb-promo-titles">
-            <h2 class="fb-promo-heading">${escapeHtml(banner.heading)}</h2>
+            <${headingTag} class="fb-promo-heading">${escapeHtml(banner.heading)}</${headingTag}>
             <p class="fb-promo-subheading">${escapeHtml(banner.subheading)}</p>
           </div>
           <p class="fb-promo-desc">${escapeHtml(banner.description)}</p>
