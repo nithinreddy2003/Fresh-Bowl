@@ -230,7 +230,7 @@
                 <h3 class="mb-2">Select Subscription Branch</h3>
                 <div id="subBookingBranchCards" class="fb-sub-branch-grid mb-4" role="radiogroup" aria-label="Select subscription branch"></div>
                 <div id="subNoBranchAlert" class="alert alert-warning mb-4 d-none" role="alert">
-                  Please select either <strong>Near SR Nagar</strong> or <strong>Near Pragathi Nagar</strong> before booking your subscription.
+                  Please select either <strong>SR Nagar</strong> or <strong>Pragathi Nagar</strong> before booking your subscription.
                 </div>
 
                 <h3>Subscriber &amp; Plan Details</h3>
@@ -281,6 +281,29 @@
                     <label for="subBranchInput" class="form-label">Branch</label>
                     <input id="subBranchInput" type="text" class="form-control" value="Select a branch above" readonly />
                   </div>
+                  <div id="subAddonGroup" class="col-12 d-none">
+                    <span class="form-label d-block mb-2">Choose Your FREE Add-on *</span>
+                    <div class="row g-2" role="radiogroup" aria-label="Choose your free add-on">
+                      <div class="col-sm-6">
+                        <label class="distance-option">
+                          <input type="radio" name="subFreeAddon" value="boiled-egg" />
+                          <span>Boiled Egg — FREE</span>
+                        </label>
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="distance-option">
+                          <input type="radio" name="subFreeAddon" value="ragi-java" />
+                          <span>Ragi Java — FREE</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div id="subAddonError" class="text-danger small fw-semibold mt-1 d-none" role="alert">
+                      Please select either Boiled Egg or Ragi Java as your complimentary add-on.
+                    </div>
+                    <small class="text-muted d-block mt-1">
+                      Included with eligible 30-day bowl plans at no extra cost (add-on delivery schedule confirmed on WhatsApp).
+                    </small>
+                  </div>
                   <div class="col-12">
                     <label for="subCustAddress" class="form-label">Delivery Address *</label>
                     <textarea id="subCustAddress" class="form-control" rows="2" placeholder="House/Flat no., building, street, area, landmark" required></textarea>
@@ -307,6 +330,8 @@
                 <div class="summary-line"><span>Total Servings</span><strong id="subSummaryServings">30 Servings</strong></div>
                 <div class="summary-line"><span>Quantity</span><strong id="subSummaryQty">One Item Per Day</strong></div>
                 <div class="summary-line"><span>Base Plan Price</span><strong id="subSummaryBase">₹2,800</strong></div>
+                <div id="subSummaryOfferRow" class="summary-line d-none"><span>30-Day Bowl Offer</span><strong id="subSummaryOffer" class="text-success">Save ₹200</strong></div>
+                <div id="subSummaryAddonRow" class="summary-line d-none"><span>Complimentary Add-on</span><strong id="subSummaryAddon">Choose Egg or Ragi Java</strong></div>
                 <div class="summary-line"><span>Delivery Charge</span><strong id="subSummaryDelivery">₹0 (Free 0–3 KM)</strong></div>
                 <div class="summary-line total"><span>Final Subscription Price</span><strong id="subSummaryTotal">₹2,800</strong></div>
 

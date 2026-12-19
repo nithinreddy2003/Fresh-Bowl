@@ -473,6 +473,38 @@
           .map((p) => global.FreshBowlUI.renderProductCard(p, branchId))
           .join("");
       }
+
+      const subBox = document.getElementById("detailSubscriptionBox");
+      if (subBox && global.FreshBowlSubscription?.getPlanByProductId) {
+        const linkedPlan = global.FreshBowlSubscription.getPlanByProductId(product.id);
+        if (!linkedPlan) {
+          subBox.classList.add("d-none");
+          subBox.innerHTML = "";
+        } else {
+          const fmt = global.FreshBowlSubscription.formatRupees;
+          const p30 = global.FreshBowlSubscription.getPlanPricing(linkedPlan.id, "0-3", 30);
+          const p15 = global.FreshBowlSubscription.getPlanPricing(linkedPlan.id, "0-3", 15);
+          const offer30Html = p30.offer.eligible
+            ? `${global.FreshBowlSubscription.renderOfferTagsHtml(p30.offer, escapeHtml)}
+               <div class="fb-detail-sub-price"><del class="fb-sub-old-price">${escapeHtml(fmt(p30.originalBasePrice))}</del> <strong>${escapeHtml(fmt(p30.basePrice))}</strong> <span class="small text-muted">/ 30 Days</span></div>`
+            : `<div class="fb-detail-sub-price"><strong>${escapeHtml(fmt(p30.basePrice))}</strong> <span class="small text-muted">/ 30 Days</span></div>`;
+
+          subBox.classList.remove("d-none");
+          subBox.innerHTML = `
+            <span class="option-label mb-1">Also Available as Breakfast Subscription</span>
+            <h3 class="h6 fw-bold mb-2">${escapeHtml(linkedPlan.name)} Plans</h3>
+            ${offer30Html}
+            <div class="small text-muted mb-3">15-Day Plan: <strong>${escapeHtml(fmt(p15.basePrice))}</strong> · 0–3 KM delivery included</div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="subscription.html?plan=${encodeURIComponent(linkedPlan.id)}&duration=30#subscriptionBookingSection" class="btn btn-primary-custom btn-sm">
+                Subscribe 30 Days
+              </a>
+              <a href="subscription.html?plan=${encodeURIComponent(linkedPlan.id)}&duration=15#subscriptionBookingSection" class="btn btn-outline-custom btn-sm">
+                Subscribe 15 Days
+              </a>
+            </div>`;
+        }
+      }
     }
 
     syncBranchDetailState();

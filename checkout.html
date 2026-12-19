@@ -216,9 +216,12 @@
                   </div>
                 </div>
                 <div class="summary-line total">
-                  <span id="checkoutTotalLabel">Estimated Total</span>
+                  <span id="checkoutTotalLabel">Total</span>
                   <strong id="checkoutTotal">₹0</strong>
                 </div>
+                <small id="checkoutPendingDeliveryNote" class="d-block text-muted text-end mt-1 d-none">
+                  Delivery charges to be confirmed on WhatsApp.
+                </small>
 
                 <div class="checkout-desktop-cta d-none d-lg-block">
                   <button id="placeOrderWhatsApp" type="submit" class="btn btn-whatsapp w-100 mt-3">
@@ -252,8 +255,11 @@
     <!-- Mobile Sticky Checkout Action Bar (hidden on desktop >=992px) -->
     <div id="checkoutMobileStickyBar" class="fb-checkout-sticky-bar d-lg-none d-none" aria-label="Mobile checkout summary">
       <div class="fb-checkout-sticky-meta">
-        <span id="checkoutStickyLabel" class="fb-checkout-sticky-label">Estimated Total</span>
-        <strong id="checkoutStickyTotal" class="fb-checkout-sticky-total">₹0</strong>
+        <div class="fb-checkout-sticky-row">
+          <span id="checkoutStickyLabel" class="fb-checkout-sticky-label">Total</span>
+          <strong id="checkoutStickyTotal" class="fb-checkout-sticky-total">₹0</strong>
+        </div>
+        <small id="checkoutStickyPendingNote" class="fb-checkout-sticky-pending d-none">Delivery charges to be confirmed on WhatsApp.</small>
       </div>
       <button id="checkoutStickyPlaceOrderBtn" type="button" class="btn btn-whatsapp fb-checkout-sticky-btn">
         <i class="fa-brands fa-whatsapp me-1"></i>Place Order on WhatsApp

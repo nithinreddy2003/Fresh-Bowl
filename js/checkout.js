@@ -47,7 +47,8 @@
       return {
         statusText: "Delivery to be confirmed on WhatsApp",
         secondaryText: "Orders below ₹100 are accepted. Free delivery applies on ₹100+ within 3 KM.",
-        totalLabel: "Estimated Total",
+        totalLabel: "Total",
+        pendingDeliveryNote: "Delivery charges to be confirmed on WhatsApp.",
         isEstimated: true,
         isFree: false
       };
@@ -57,7 +58,8 @@
       return {
         statusText: "Delivery to be confirmed on WhatsApp",
         secondaryText: "Select your delivery branch and distance to check eligibility.",
-        totalLabel: "Estimated Total",
+        totalLabel: "Total",
+        pendingDeliveryNote: "Delivery charges to be confirmed on WhatsApp.",
         isEstimated: true,
         isFree: false
       };
@@ -67,7 +69,8 @@
       return {
         statusText: "Delivery to be confirmed on WhatsApp",
         secondaryText: "Select your distance from the branch above to check free delivery eligibility.",
-        totalLabel: "Estimated Total",
+        totalLabel: "Total",
+        pendingDeliveryNote: "Delivery charges to be confirmed on WhatsApp.",
         isEstimated: true,
         isFree: false
       };
@@ -77,7 +80,8 @@
       return {
         statusText: "Eligible for free delivery",
         secondaryText: "Free within 3 KM (subject to location confirmation on WhatsApp).",
-        totalLabel: "Estimated Total",
+        totalLabel: "Total",
+        pendingDeliveryNote: "",
         isEstimated: false,
         isFree: true
       };
@@ -87,7 +91,8 @@
       return {
         statusText: "Delivery charges to be confirmed on WhatsApp",
         secondaryText: "Free delivery applies within 3 KM of the branch.",
-        totalLabel: "Estimated Total (excl. delivery)",
+        totalLabel: "Total",
+        pendingDeliveryNote: "Delivery charges to be confirmed on WhatsApp.",
         isEstimated: true,
         isFree: false
       };
@@ -96,7 +101,8 @@
     return {
       statusText: "Delivery to be confirmed on WhatsApp",
       secondaryText: "Branch team will confirm distance and delivery details on WhatsApp.",
-      totalLabel: "Estimated Total",
+      totalLabel: "Total",
+      pendingDeliveryNote: "Delivery charges to be confirmed on WhatsApp.",
       isEstimated: true,
       isFree: false
     };
@@ -177,6 +183,7 @@
     const stickyBar = document.getElementById("checkoutMobileStickyBar");
     const stickyLabel = document.getElementById("checkoutStickyLabel");
     const stickyTotal = document.getElementById("checkoutStickyTotal");
+    const stickyPendingNoteEl = document.getElementById("checkoutStickyPendingNote");
     const stickyBtn = document.getElementById("checkoutStickyPlaceOrderBtn");
     const branchLabel = document.getElementById("checkoutSelectedBranch");
     const totalQtyEl = document.getElementById("checkoutTotalQty");
@@ -185,6 +192,7 @@
     const deliverySubEl = document.getElementById("checkoutDeliverySub");
     const totalLabelEl = document.getElementById("checkoutTotalLabel");
     const totalEl = document.getElementById("checkoutTotal");
+    const pendingNoteEl = document.getElementById("checkoutPendingDeliveryNote");
 
     if (!itemsWrap) return;
 
@@ -295,21 +303,29 @@
     let displayTotal = "";
     if (summary.branchSelected) {
       if (subtotalEl) subtotalEl.textContent = rupees(summary.subtotal);
-      displayTotal = deliveryInfo.isEstimated
-        ? `${rupees(summary.subtotal)} (est.)`
-        : rupees(summary.subtotal);
+      displayTotal = rupees(summary.subtotal);
     } else {
       const rangeText =
         summary.minSubtotal === summary.maxSubtotal
           ? rupees(summary.minSubtotal)
           : `${rupees(summary.minSubtotal)} – ${rupees(summary.maxSubtotal)}`;
       if (subtotalEl) subtotalEl.textContent = rangeText;
-      displayTotal = `${rangeText} (est.)`;
+      displayTotal = rangeText;
     }
 
     if (totalEl) totalEl.textContent = displayTotal;
     if (stickyLabel) stickyLabel.textContent = deliveryInfo.totalLabel;
     if (stickyTotal) stickyTotal.textContent = displayTotal;
+
+    const hasPendingNote = Boolean(deliveryInfo.pendingDeliveryNote);
+    if (pendingNoteEl) {
+      pendingNoteEl.textContent = deliveryInfo.pendingDeliveryNote;
+      pendingNoteEl.classList.toggle("d-none", !hasPendingNote);
+    }
+    if (stickyPendingNoteEl) {
+      stickyPendingNoteEl.textContent = deliveryInfo.pendingDeliveryNote;
+      stickyPendingNoteEl.classList.toggle("d-none", !hasPendingNote);
+    }
 
     const blocked = !summary.branchSelected || summary.hasUnavailable;
     if (placeOrderBtn) placeOrderBtn.disabled = blocked;

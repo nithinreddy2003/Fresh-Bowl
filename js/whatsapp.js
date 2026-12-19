@@ -23,25 +23,25 @@
 
     if (numSub < minOrder) {
       return {
-        deliveryText: "Delivery: Delivery to be confirmed on WhatsApp (order below ₹100 minimum purchase for free delivery).",
-        totalText: `*Estimated Total: ${rupees(numSub)} (subject to branch delivery confirmation)*`
+        deliveryText: "Delivery: Delivery charges to be confirmed on WhatsApp (order below ₹100 minimum purchase for free delivery).",
+        totalText: `*Total: ${rupees(numSub)}*`
       };
     }
     if (distanceChoice === "within-3km") {
       return {
         deliveryText: "Delivery: Eligible for free delivery (Within 3 KM, subject to location confirmation).",
-        totalText: `*Estimated Total: ${rupees(numSub)}*`
+        totalText: `*Total: ${rupees(numSub)}*`
       };
     }
     if (distanceChoice === "outside-3km") {
       return {
         deliveryText: "Delivery: Delivery charges to be confirmed on WhatsApp (Outside 3 KM).",
-        totalText: `*Estimated Total: ${rupees(numSub)} (excluding delivery charges)*`
+        totalText: `*Total: ${rupees(numSub)}*`
       };
     }
     return {
-      deliveryText: "Delivery: Delivery to be confirmed on WhatsApp (Distance: Not Sure).",
-      totalText: `*Estimated Total: ${rupees(numSub)} (subject to delivery confirmation)*`
+      deliveryText: "Delivery: Delivery charges to be confirmed on WhatsApp (Distance: Not Sure).",
+      totalText: `*Total: ${rupees(numSub)}*`
     };
   }
 

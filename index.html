@@ -90,6 +90,32 @@
     </header>
 
     <main>
+      <!-- Promotional Banner Carousel -->
+      <section class="fb-promo-carousel-section" aria-label="Promotional Offers">
+        <div class="container">
+          <div id="fbPromoCarousel" class="fb-promo-carousel" role="region" aria-roledescription="carousel" aria-label="Fresh Bowl Promotional Offers">
+            <div class="fb-promo-stage">
+              <div class="fb-promo-viewport">
+                <div id="fbPromoTrack" class="fb-promo-track"></div>
+              </div>
+              <button id="fbPromoPrev" type="button" class="fb-promo-arrow fb-promo-prev" aria-label="Previous offer banner">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+              </button>
+              <button id="fbPromoNext" type="button" class="fb-promo-arrow fb-promo-next" aria-label="Next offer banner">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="fb-promo-controls">
+              <div id="fbPromoDots" class="fb-promo-dots" role="group" aria-label="Select promotional offer"></div>
+              <button id="fbPromoPause" type="button" class="fb-promo-pause" aria-pressed="false" aria-label="Pause promotional slideshow">
+                <i class="fa-solid fa-pause" aria-hidden="true"></i><span class="visually-hidden">Pause</span>
+              </button>
+            </div>
+            <div id="fbPromoStatus" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- Hero Section -->
       <section class="hero-section">
         <div class="container">
@@ -152,11 +178,11 @@
             <p>
               Your favourite breakfast, freshly prepared and delivered every morning. Choose a 15-day or 30-day plan and enjoy one item per day.
             </p>
-            <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-3">
-              <span class="fb-sub-branch-pill mb-0">
-                <i class="fa-solid fa-location-dot me-1"></i>Subscriptions Available at SR Nagar &amp; Pragathi Nagar
+            <div class="fb-home-sub-meta-lines text-center mt-2">
+              <span class="fb-home-sub-availability">
+                <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>Available at SR Nagar &amp; Pragathi Nagar
               </span>
-              <span class="small text-muted fw-semibold">Starting prices apply to the 0–3 KM delivery range.</span>
+              <span class="fb-home-sub-note">Starting prices apply to deliveries within 3 km.</span>
             </div>
           </div>
 
@@ -256,6 +282,7 @@
                 <h2 class="mb-2">Healthy Breakfast Subscriptions</h2>
                 <p class="mb-3">
                   One item per day, freshly prepared and delivered every morning! Choose Large Oats Bowl, Chocolate Oats Bowl, High Protein Oats Bowl, or PB Sandwich starting at ₹1,000 for 15 days or ₹1,900 for 30 days with delivery included.
+                  <span id="homePromoOfferHighlight" class="d-block fw-bold text-success mt-1"></span>
                 </p>
                 <a href="subscription.html" class="btn btn-primary-custom">
                   Explore 15 &amp; 30-Day Plans <i class="fa-solid fa-arrow-right ms-2"></i>
@@ -469,6 +496,7 @@
     <script src="js/whatsapp.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/subscription.js"></script>
+    <script src="js/promo-banners.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>
