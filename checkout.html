@@ -126,10 +126,10 @@
                 <div id="checkoutAvailabilityAlert" class="alert alert-warning rounded-4 mb-0 d-none" role="alert"></div>
 
                 <!-- Section 2: Customer Details -->
-                <div class="checkout-card">
+                <div class="checkout-card checkout-details-card">
                   <span class="eyebrow mb-1">Step 2</span>
                   <h3>Customer &amp; Delivery Details</h3>
-                  <div class="row g-3">
+                  <div class="row g-3 fb-checkout-fields">
                     <div class="col-md-6">
                       <label for="custName" class="form-label">Full Name *</label>
                       <input id="custName" type="text" class="form-control" placeholder="Enter your full name" required />
@@ -140,19 +140,23 @@
                       <input id="custMobile" type="tel" class="form-control" placeholder="e.g. 9876543210 or +91 9876543210" required />
                       <div class="invalid-feedback">Please enter a valid Indian mobile number.</div>
                     </div>
-                    <div class="col-12">
+                    <div class="col-md-6">
                       <label for="custArea" class="form-label">Delivery Area / Locality *</label>
                       <input id="custArea" type="text" class="form-control" placeholder="e.g. SR Nagar, Pragathi Nagar, KPHB..." required />
                       <div class="invalid-feedback">Please enter your delivery area or locality.</div>
                     </div>
+                    <div class="col-md-6">
+                      <label for="custLandmark" class="form-label">Nearby Landmark <span class="fw-normal text-muted">(Optional)</span></label>
+                      <input id="custLandmark" type="text" class="form-control" placeholder="e.g. Near Metro station / Temple" />
+                    </div>
                     <div class="col-12">
                       <label for="custAddress" class="form-label">Complete Delivery Address *</label>
-                      <textarea id="custAddress" class="form-control" rows="3" placeholder="House/Flat no., building name, street, floor" required></textarea>
+                      <textarea id="custAddress" class="form-control" rows="2" placeholder="House/Flat no., building name, street, floor" required></textarea>
                       <div class="invalid-feedback">Please enter your complete delivery address.</div>
                     </div>
 
                     <div class="col-12" id="checkoutDistanceGroup">
-                      <span id="checkoutDistanceLabel" class="form-label d-block mb-2">Distance from Selected Branch *</span>
+                      <span id="checkoutDistanceLabel" class="form-label d-block">Distance from Selected Branch *</span>
                       <div class="row g-2">
                         <div class="col-sm-4">
                           <label class="distance-option">
@@ -176,26 +180,23 @@
                       <div id="checkoutDistanceError" class="text-danger small fw-semibold mt-1 d-none" role="alert">
                         Please select your distance from the selected branch to continue.
                       </div>
-                      <small id="checkoutDistanceBranchHint" class="text-muted d-block mt-1">
-                        Select your branch and distance. Orders below ₹100 are accepted — delivery is confirmed on WhatsApp.
+                      <small id="checkoutDistanceBranchHint" class="form-text text-muted d-block mt-1">
+                        Free delivery within 3 KM on orders ₹100+.
                       </small>
                     </div>
 
-                    <div class="col-md-5">
-                      <label for="custLandmark" class="form-label">Nearby Landmark <span class="fw-normal text-muted">(Optional)</span></label>
-                      <input id="custLandmark" type="text" class="form-control" placeholder="e.g. Near Metro station / Temple" />
-                    </div>
-                    <div class="col-md-7">
-                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
-                        <label for="custMapsLink" class="form-label mb-0">Google Maps Location Link <span class="fw-normal text-muted">(Optional)</span></label>
+                    <div class="col-12">
+                      <label for="custMapsLink" class="form-label">Google Maps Location <span class="fw-normal text-muted">(Optional)</span></label>
+                      <div class="fb-location-action-row">
                         <button id="useCurrentLocationBtn" type="button" class="btn btn-outline-custom btn-sm fb-location-use-btn">
-                          <i class="fa-solid fa-location-crosshairs me-1"></i>Use My Current Location
+                          <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>Use My Current Location
                         </button>
                       </div>
                       <input id="custMapsLink" type="url" class="form-control" placeholder="https://maps.google.com/?q=..." />
                       <div class="invalid-feedback">Please enter a valid http/https Google Maps link.</div>
-                      <small id="mapsLocationFeedback" class="form-text text-muted d-block mt-1">Optional: share a Google Maps link or keep blank to confirm manually.</small>
+                      <small id="mapsLocationFeedback" class="form-text text-muted d-block mt-1">Optional — leave blank to confirm manually.</small>
                     </div>
+
                     <div class="col-12">
                       <label for="custInstructions" class="form-label">Special Instructions <span class="fw-normal text-muted">(Optional)</span></label>
                       <textarea id="custInstructions" class="form-control" rows="2" placeholder="Any preparation or delivery note"></textarea>

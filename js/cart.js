@@ -6,6 +6,8 @@
   "use strict";
 
   const CART_KEY = "freshBowlCart";
+  const PENDING_WA_KEY = "freshBowlPendingWaCheckout";
+  const PENDING_WA_TTL_MS = 24 * 60 * 60 * 1000;
   const FREE_DELIVERY_MIN_ORDER = 100;
 
   function getDeliveryPolicyMessage(subtotal) {
@@ -45,12 +47,60 @@
     }
   }
 
+  function clearPendingWhatsAppCheckout() {
+    try {
+      global.localStorage.removeItem(PENDING_WA_KEY);
+    } catch (err) {
+      // Ignore storage errors
+    }
+  }
+
+  function markPendingWhatsAppCheckout(branchId) {
+    if (!getTotalCount()) {
+      clearPendingWhatsAppCheckout();
+      return null;
+    }
+    const payload = {
+      ts: Date.now(),
+      branchId: branchId || global.FreshBowlBranches?.getSelectedId() || null
+    };
+    try {
+      global.localStorage.setItem(PENDING_WA_KEY, JSON.stringify(payload));
+    } catch (err) {
+      // Ignore storage errors
+    }
+    return payload;
+  }
+
+  function getPendingWhatsAppCheckout() {
+    try {
+      const raw = global.localStorage.getItem(PENDING_WA_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.ts !== "number") {
+        clearPendingWhatsAppCheckout();
+        return null;
+      }
+      if (Date.now() - parsed.ts > PENDING_WA_TTL_MS || !getTotalCount()) {
+        clearPendingWhatsAppCheckout();
+        return null;
+      }
+      return parsed;
+    } catch (err) {
+      clearPendingWhatsAppCheckout();
+      return null;
+    }
+  }
+
   function saveItems(items, emit = true) {
     const clean = sanitizeCart(items);
     try {
       global.localStorage.setItem(CART_KEY, JSON.stringify(clean));
     } catch (err) {
       // Ignore storage errors
+    }
+    if (!clean.length) {
+      clearPendingWhatsAppCheckout();
     }
     if (emit) {
       global.dispatchEvent(
@@ -228,8 +278,27 @@
     };
   }
 
+  global.addEventListener("storage", (event) => {
+    if (event.key === CART_KEY || event.key === null) {
+      global.dispatchEvent(
+        new CustomEvent("freshbowl:cart-changed", {
+          detail: { items: getItems(), source: "storage" }
+        })
+      );
+    }
+  });
+
+  global.addEventListener("pageshow", () => {
+    global.dispatchEvent(
+      new CustomEvent("freshbowl:cart-changed", {
+        detail: { items: getItems(), source: "pageshow" }
+      })
+    );
+  });
+
   global.FreshBowlCart = {
     CART_KEY,
+    PENDING_WA_KEY,
     FREE_DELIVERY_MIN_ORDER,
     getDeliveryPolicyMessage,
     getItems,
@@ -239,6 +308,9 @@
     changeQty,
     removeItem,
     clear,
+    markPendingWhatsAppCheckout,
+    getPendingWhatsAppCheckout,
+    clearPendingWhatsAppCheckout,
     getDetailedItems,
     getSummary
   };

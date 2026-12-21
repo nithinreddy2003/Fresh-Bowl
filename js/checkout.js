@@ -634,10 +634,22 @@
       const previewPre = document.getElementById("whatsappMessagePreview");
 
       if (noticeBranchName) noticeBranchName.textContent = result.branch.name;
-      if (retryLink) retryLink.href = result.url;
+      if (retryLink) {
+        retryLink.href = result.url;
+        if (!retryLink.dataset.waPendingBound) {
+          retryLink.dataset.waPendingBound = "1";
+          retryLink.addEventListener("click", () => {
+            global.FreshBowlCart.markPendingWhatsAppCheckout(result.branch.id);
+          });
+        }
+      }
       if (previewPre) previewPre.textContent = result.message;
       noticeBox?.classList.remove("d-none");
       noticeBox?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      // Preserve cart when opening WhatsApp; flag pending return confirmation
+      global.FreshBowlCart.markPendingWhatsAppCheckout(result.branch.id);
+      global.FreshBowlUI?.armWhatsAppReturnCheck?.();
 
       const popup = global.open(result.url, "_blank", "noopener,noreferrer");
       if (!popup) {

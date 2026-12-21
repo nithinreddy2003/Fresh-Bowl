@@ -673,12 +673,174 @@
     );
   }
 
+  let waConfirmOpen = false;
+  let waLeftCurrentTab = false;
+  let waArmedThisLoad = false;
+
+  function ensureWhatsAppConfirmModal() {
+    let modalEl = document.getElementById("fbWaConfirmModal");
+    if (modalEl) return modalEl;
+
+    modalEl = document.createElement("div");
+    modalEl.className = "modal fade";
+    modalEl.id = "fbWaConfirmModal";
+    modalEl.tabIndex = -1;
+    modalEl.setAttribute("aria-labelledby", "fbWaConfirmLabel");
+    modalEl.setAttribute("aria-hidden", "true");
+    modalEl.innerHTML = `
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content fb-modal-content">
+          <div class="modal-header border-0 pb-0">
+            <h3 class="modal-title fs-5" id="fbWaConfirmLabel">Did you send your order on WhatsApp?</h3>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body pt-2 pb-3">
+            <p class="text-muted mb-3">Clear your cart if your order has been sent, or keep your items if you still need to finish ordering.</p>
+            <div class="d-flex flex-wrap gap-2 justify-content-end">
+              <button type="button" id="fbWaKeepCartBtn" class="btn btn-outline-custom">No, Keep Cart</button>
+              <button type="button" id="fbWaClearCartBtn" class="btn btn-primary-custom">Yes, Clear Cart</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(modalEl);
+
+    const hideModal = () => {
+      if (global.bootstrap?.Modal) {
+        global.bootstrap.Modal.getInstance(modalEl)?.hide();
+      } else {
+        modalEl.classList.remove("show");
+        modalEl.style.display = "none";
+        modalEl.setAttribute("aria-hidden", "true");
+      }
+      waConfirmOpen = false;
+    };
+
+    modalEl.querySelector("#fbWaClearCartBtn")?.addEventListener("click", () => {
+      global.FreshBowlCart.clear();
+      hideModal();
+      showToast("Your cart has been cleared. Thank you for your order!", "success");
+    });
+
+    modalEl.querySelector("#fbWaKeepCartBtn")?.addEventListener("click", () => {
+      global.FreshBowlCart.clearPendingWhatsAppCheckout();
+      hideModal();
+    });
+
+    modalEl.addEventListener("hidden.bs.modal", () => {
+      if (waConfirmOpen) {
+        global.FreshBowlCart.clearPendingWhatsAppCheckout();
+        waConfirmOpen = false;
+      }
+    });
+
+    modalEl.querySelector(".btn-close")?.addEventListener("click", () => {
+      if (!global.bootstrap?.Modal) {
+        global.FreshBowlCart.clearPendingWhatsAppCheckout();
+        hideModal();
+      }
+    });
+
+    return modalEl;
+  }
+
+  function closeWhatsAppConfirmModalSilently() {
+    const modalEl = document.getElementById("fbWaConfirmModal");
+    if (!modalEl || !waConfirmOpen) return;
+    waConfirmOpen = false;
+    if (global.bootstrap?.Modal) {
+      global.bootstrap.Modal.getInstance(modalEl)?.hide();
+    } else {
+      modalEl.classList.remove("show");
+      modalEl.style.display = "none";
+      modalEl.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function maybeShowWhatsAppConfirmModal(forceFromNavigation = false) {
+    if (waConfirmOpen) return;
+    if (!global.FreshBowlCart?.getPendingWhatsAppCheckout) return;
+    const pending = global.FreshBowlCart.getPendingWhatsAppCheckout();
+    if (!pending) return;
+
+    if (!forceFromNavigation && !waLeftCurrentTab) {
+      if (waArmedThisLoad && Date.now() - pending.ts < 800) return;
+      if (Date.now() - pending.ts < 800) return;
+    }
+
+    const modalEl = ensureWhatsAppConfirmModal();
+    waConfirmOpen = true;
+    waLeftCurrentTab = false;
+    if (global.bootstrap?.Modal) {
+      global.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    } else {
+      modalEl.classList.add("show");
+      modalEl.style.display = "block";
+      modalEl.setAttribute("aria-hidden", "false");
+    }
+  }
+
+  function armWhatsAppReturnCheck() {
+    waArmedThisLoad = true;
+    waLeftCurrentTab = false;
+  }
+
+  function initWhatsAppReturnWatcher() {
+    if (!global.FreshBowlCart?.getPendingWhatsAppCheckout) return;
+
+    const markLeft = () => {
+      if (global.FreshBowlCart.getPendingWhatsAppCheckout()) {
+        waLeftCurrentTab = true;
+      }
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        markLeft();
+      } else if (waLeftCurrentTab) {
+        maybeShowWhatsAppConfirmModal(false);
+      }
+    });
+
+    global.addEventListener("blur", markLeft);
+    global.addEventListener("pagehide", markLeft);
+
+    global.addEventListener("focus", () => {
+      if (waLeftCurrentTab) {
+        maybeShowWhatsAppConfirmModal(false);
+      }
+    });
+
+    global.addEventListener("pageshow", (event) => {
+      if (event.persisted || waLeftCurrentTab) {
+        maybeShowWhatsAppConfirmModal(false);
+      }
+    });
+
+    // Cross-tab sync: if another tab resolved the prompt or cleared the cart, close modal here
+    global.addEventListener("storage", (event) => {
+      if (event.key === global.FreshBowlCart.PENDING_WA_KEY && !event.newValue) {
+        closeWhatsAppConfirmModalSilently();
+      }
+      if (event.key === global.FreshBowlCart.CART_KEY && !global.FreshBowlCart.getTotalCount()) {
+        closeWhatsAppConfirmModalSilently();
+      }
+    });
+
+    // If user navigated to another Fresh Bowl page after initiating checkout
+    const pending = global.FreshBowlCart.getPendingWhatsAppCheckout();
+    if (pending && Date.now() - pending.ts >= 800) {
+      maybeShowWhatsAppConfirmModal(true);
+    }
+  }
+
   function initSharedUI() {
     ensureBranchModal();
     ensureMobileBottomNav();
     ensureFloatingWhatsApp();
     initNetworkBanner();
     initHoverImages();
+    initWhatsAppReturnWatcher();
     syncBranchUI();
     syncCartUI();
     handleGlobalClicks();
@@ -709,6 +871,7 @@
     getProductSrcset,
     renderNutritionStrip,
     renderProductCard,
+    armWhatsAppReturnCheck,
     initSharedUI
   };
 })(window);
