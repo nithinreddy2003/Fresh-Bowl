@@ -168,6 +168,52 @@
           : `Select ${escapeHtml(b.name)}`;
       }
     });
+    document.querySelectorAll("[data-branch-maps-id]").forEach((link) => {
+      const b = global.FreshBowlBranches.getById(link.getAttribute("data-branch-maps-id"));
+      if (b?.googleMapsUrl) {
+        link.href = b.googleMapsUrl;
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener noreferrer");
+      }
+    });
+    document.querySelectorAll("[data-branch-instagram-id]").forEach((link) => {
+      const b = global.FreshBowlBranches.getById(link.getAttribute("data-branch-instagram-id"));
+      if (b?.instagramUrl) {
+        link.href = b.instagramUrl;
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener noreferrer");
+      }
+    });
+    document.querySelectorAll("[data-branch-maps-link]").forEach((link) => {
+      if (branch?.googleMapsUrl) {
+        link.href = branch.googleMapsUrl;
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener noreferrer");
+        link.classList.remove("js-open-branch-modal");
+      } else {
+        link.href = "#";
+        link.removeAttribute("target");
+        link.removeAttribute("rel");
+        link.classList.add("js-open-branch-modal");
+      }
+    });
+    document.querySelectorAll("[data-branch-instagram-link]").forEach((link) => {
+      if (branch?.instagramUrl) {
+        link.href = branch.instagramUrl;
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener noreferrer");
+        link.classList.remove("js-open-branch-modal");
+        const handleEl = link.querySelector(".js-branch-ig-handle");
+        if (handleEl) handleEl.textContent = branch.instagramHandle;
+      } else {
+        link.href = "#";
+        link.removeAttribute("target");
+        link.removeAttribute("rel");
+        link.classList.add("js-open-branch-modal");
+        const handleEl = link.querySelector(".js-branch-ig-handle");
+        if (handleEl) handleEl.textContent = "Instagram";
+      }
+    });
     syncBranchModalState();
     syncFloatingWhatsApp();
   }

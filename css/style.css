@@ -2208,6 +2208,113 @@ body.page-checkout .fb-sticky-cart {
   color: var(--fb-white);
 }
 
+.fb-footer-branches {
+  display: flex;
+  flex-direction: column;
+}
+
+.fb-footer-branch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.fb-footer-branch-row + .fb-footer-branch-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.fb-footer-branch-row:first-child {
+  padding-top: 0;
+}
+
+.fb-footer-branch-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fb-footer-branch-name {
+  color: var(--fb-white);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fb-footer-branch-phones {
+  color: #c1cec4;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.fb-footer-branch-phones a {
+  color: #c1cec4;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.fb-footer-branch-phones a:hover {
+  color: var(--fb-white);
+}
+
+.fb-footer-branch-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fb-footer-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #d8e4da;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.fb-footer-icon-btn svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
+.fb-footer-icon-btn:hover,
+.fb-footer-icon-btn:focus-visible {
+  background: rgba(139, 195, 74, 0.16);
+  border-color: rgba(139, 195, 74, 0.42);
+  color: var(--fb-white);
+}
+
+.fb-footer-delivery {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #c1cec4;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.fb-footer-delivery svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #c1cec4;
+}
+
 .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   margin-top: 44px;
