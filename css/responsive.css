@@ -82,11 +82,28 @@
   }
 
   .section-pad {
-    padding: 44px 0;
+    padding: 28px 0;
+  }
+
+  .section-heading {
+    margin-bottom: 18px;
+  }
+
+  .category-card img {
+    height: 170px;
+  }
+
+  .fb-branch-card {
+    padding: 18px;
+  }
+
+  .fb-branch-logo {
+    width: 68px;
+    height: 68px;
   }
 
   .fb-promo-carousel-section {
-    padding: 8px 0 2px;
+    padding: 8px 0 4px;
   }
 
   .fb-promo-viewport {
@@ -100,47 +117,47 @@
     text-align: center;
     min-height: 0;
     height: auto;
-    padding: 20px 18px 22px;
-    gap: 14px;
+    padding: 16px 16px 18px;
+    gap: 10px;
   }
 
   .fb-promo-copy {
     width: 100%;
     align-items: center;
     text-align: center;
-    gap: 6px;
+    gap: 5px;
   }
 
   .fb-promo-titles {
     align-items: center;
-    gap: 4px;
+    gap: 3px;
   }
 
   .fb-promo-eyebrow {
-    font-size: 11px;
+    font-size: 10.5px;
     letter-spacing: 0.06em;
   }
 
   .fb-promo-heading {
-    font-size: 26px;
-    line-height: 1.1;
+    font-size: 25px;
+    line-height: 1.08;
   }
 
   .fb-promo-subheading {
-    font-size: 16px;
-    line-height: 1.25;
+    font-size: 15.5px;
+    line-height: 1.22;
   }
 
   .fb-promo-desc {
-    font-size: 13.5px;
-    line-height: 1.45;
-    margin: 2px 0 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    margin: 2px 0 4px;
     max-width: 340px;
   }
 
   .fb-promo-cta {
-    padding: 10px 22px;
-    font-size: 13.5px;
+    padding: 9px 20px;
+    font-size: 13px;
   }
 
   .fb-promo-visual {
@@ -149,9 +166,9 @@
   }
 
   .fb-promo-img-main {
-    width: 164px;
-    height: 164px;
-    border-radius: 16px;
+    width: 156px;
+    height: 156px;
+    border-radius: 14px;
     border-width: 2px;
   }
 
@@ -160,9 +177,9 @@
   }
 
   .fb-promo-img-addon {
-    width: 78px;
-    height: 78px;
-    border-radius: 12px;
+    width: 74px;
+    height: 74px;
+    border-radius: 11px;
     border-width: 2px;
   }
 
@@ -188,7 +205,7 @@
   }
 
   .page-hero {
-    padding: 32px 0 28px;
+    padding: 22px 0 18px;
   }
 
   .cart-page-hero {
@@ -305,27 +322,27 @@
   }
 
   .fb-product-info {
-    padding: 10px;
+    padding: 8px;
   }
 
   .fb-product-title {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .fb-product-ingredients {
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .price {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .fb-add-btn {
-    font-size: 12px;
+    font-size: 11.5px;
   }
 
   .fb-card-qty-control {
-    grid-template-columns: 32px 1fr 32px;
+    grid-template-columns: 30px 1fr 30px;
   }
 }
 
@@ -373,58 +390,62 @@
 
   .fb-promo-slide {
     min-height: 0;
-    padding: 16px 14px 18px;
-    gap: 10px;
+    padding: 14px 12px 16px;
+    gap: 8px;
   }
 
   .fb-promo-heading {
-    font-size: 24px;
+    font-size: 23px;
   }
 
   .fb-promo-subheading {
-    font-size: 15px;
+    font-size: 14.5px;
   }
 
   .fb-promo-img-main {
-    width: 144px;
-    height: 144px;
+    width: 140px;
+    height: 140px;
   }
 
   .fb-promo-img-addon {
-    width: 68px;
-    height: 68px;
+    width: 66px;
+    height: 66px;
   }
 }
 
 @media (min-width: 768px) and (max-width: 1023.98px) {
+  .section-pad {
+    padding: 38px 0;
+  }
+
   .fb-promo-slide {
-    height: 320px;
-    min-height: 320px;
-    max-height: 320px;
-    padding: 24px 56px;
+    height: 348px;
+    min-height: 348px;
+    max-height: 348px;
+    padding: 24px 54px;
     gap: 24px;
   }
 
   .fb-promo-heading {
-    font-size: clamp(26px, 3.4vw, 34px);
+    font-size: clamp(28px, 3.6vw, 36px);
   }
 
   .fb-promo-subheading {
-    font-size: 18px;
+    font-size: 19px;
   }
 
   .fb-promo-desc {
-    font-size: 14px;
+    font-size: 14.5px;
   }
 
   .fb-promo-cta {
-    padding: 10px 22px;
+    padding: 11px 22px;
     font-size: 14px;
   }
 
   .fb-promo-img-main {
-    width: 204px;
-    height: 204px;
+    width: 222px;
+    height: 222px;
   }
 
   .fb-promo-img-addons {
@@ -432,7 +453,7 @@
   }
 
   .fb-promo-img-addon {
-    width: 97px;
-    height: 97px;
+    width: 106px;
+    height: 106px;
   }
 }

@@ -373,7 +373,7 @@ p {
 
 /* Sections */
 .section-pad {
-  padding: 72px 0;
+  padding: 48px 0;
 }
 
 .section-soft {
@@ -381,7 +381,7 @@ p {
 }
 
 .section-heading {
-  margin-bottom: 36px;
+  margin-bottom: 24px;
 }
 
 .section-heading p {
@@ -562,7 +562,7 @@ p {
 
 .category-card img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 210px;
   object-fit: cover;
   transition: transform 0.5s ease;
 }
@@ -664,7 +664,19 @@ p {
   position: relative;
   overflow: hidden;
   background: var(--fb-cream-soft);
-  aspect-ratio: 5 / 4;
+  height: 132px;
+}
+
+@media (min-width: 768px) {
+  .fb-product-media {
+    height: 164px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fb-product-media {
+    height: 192px;
+  }
 }
 
 .fb-product-media img {
@@ -717,7 +729,7 @@ p {
 }
 
 .fb-product-info {
-  padding: 10px;
+  padding: 9px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -729,24 +741,24 @@ p {
   flex-direction: column;
   flex: 1;
   min-width: 0;
-  margin-bottom: 10px;
+  margin-bottom: 7px;
 }
 
 .fb-product-cat {
-  font-size: 10.5px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--fb-primary-green);
   font-weight: 800;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
   line-height: 1.2;
 }
 
 .fb-product-title {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
-  line-height: 1.3;
-  margin: 0 0 6px;
+  line-height: 1.28;
+  margin: 0 0 5px;
   word-wrap: break-word;
 }
 
@@ -758,14 +770,14 @@ p {
 .fb-nutrition-strip {
   width: 100%;
   max-width: 100%;
-  height: 24px;
+  height: 23px;
   overflow: hidden;
   border-radius: 7px;
   background: rgba(139, 195, 74, 0.16);
   color: var(--fb-dark-green);
   display: flex;
   align-items: center;
-  margin: 0 0 6px;
+  margin: 0 0 5px;
 }
 
 .fb-nutrition-track {
@@ -815,15 +827,15 @@ p {
 
 @media (min-width: 768px) {
   .fb-nutrition-strip {
-    height: 26px;
-    margin-bottom: 8px;
+    height: 24px;
+    margin-bottom: 6px;
   }
   .fb-nutrition-item {
-    font-size: 12.5px;
-    padding-right: 30px;
+    font-size: 12px;
+    padding-right: 28px;
   }
   .fb-nutrition-item i {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 }
 
@@ -852,8 +864,8 @@ p {
 }
 
 .fb-product-ingredients {
-  font-size: 11.5px;
-  line-height: 1.42;
+  font-size: 11px;
+  line-height: 1.36;
   color: var(--fb-muted);
   margin: 0;
   display: -webkit-box;
@@ -865,15 +877,15 @@ p {
 .fb-product-footer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   margin-top: auto;
 }
 
 .price {
   color: var(--fb-dark-green);
   font-weight: 800;
-  font-size: 16px;
-  line-height: 1.25;
+  font-size: 15.5px;
+  line-height: 1.2;
 }
 
 .price.price-muted {
@@ -886,9 +898,9 @@ p {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding-top: 6px;
+  padding-top: 5px;
   border-top: 1px dashed var(--fb-line);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--fb-muted);
 }
@@ -946,10 +958,10 @@ p {
 
 .fb-add-btn {
   width: 100%;
-  height: 36px;
+  height: 34px;
   padding: 0 10px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -964,10 +976,10 @@ p {
 
 .fb-card-qty-control {
   display: grid;
-  grid-template-columns: 36px 1fr 36px;
+  grid-template-columns: 34px 1fr 34px;
   align-items: center;
   width: 100%;
-  height: 36px;
+  height: 34px;
   border: 1.5px solid var(--fb-dark-green);
   border-radius: 10px;
   background: rgba(139, 195, 74, 0.14);
@@ -1000,71 +1012,71 @@ p {
 
 @media (min-width: 400px) {
   .fb-product-info {
-    padding: 12px;
+    padding: 10px;
   }
   .fb-product-title {
-    font-size: 14.5px;
+    font-size: 14px;
   }
   .fb-product-ingredients {
-    font-size: 12px;
+    font-size: 11.5px;
   }
   .price {
-    font-size: 17px;
+    font-size: 16px;
   }
 }
 
 @media (min-width: 768px) {
   .fb-product-info {
-    padding: 16px;
+    padding: 12px;
   }
   .fb-product-body {
-    margin-bottom: 14px;
+    margin-bottom: 8px;
   }
   .fb-product-cat {
-    font-size: 11px;
+    font-size: 10.5px;
   }
   .fb-product-title {
-    font-size: 17px;
+    font-size: 15.5px;
   }
   .fb-product-ingredients {
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 12px;
+    line-height: 1.42;
     display: block;
     -webkit-line-clamp: unset;
     overflow: visible;
   }
   .price {
-    font-size: 19px;
+    font-size: 17.5px;
   }
   .fb-add-btn,
   .fb-card-qty-control {
-    height: 38px;
+    height: 36px;
   }
   .fb-add-btn {
-    font-size: 14px;
+    font-size: 13px;
   }
   .fb-details-link {
-    font-size: 13px;
-    padding-top: 8px;
+    font-size: 12px;
+    padding-top: 6px;
   }
 }
 
 @media (min-width: 1024px) {
   .fb-product-info {
-    padding: 18px;
+    padding: 13px 14px;
   }
   .fb-product-cat {
-    font-size: 11.5px;
+    font-size: 11px;
   }
   .fb-product-title {
-    font-size: 18px;
+    font-size: 16.5px;
   }
   .fb-product-ingredients {
-    font-size: 13.5px;
-    line-height: 1.55;
+    font-size: 12.5px;
+    line-height: 1.44;
   }
   .price {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 
@@ -1078,7 +1090,7 @@ p {
   background: var(--fb-white);
   border: 1.5px solid var(--fb-line);
   border-radius: 22px;
-  padding: 28px;
+  padding: 22px;
   height: 100%;
   box-shadow: var(--fb-shadow);
   display: flex;
@@ -1094,13 +1106,13 @@ p {
 .fb-branch-header {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-bottom: 18px;
+  gap: 14px;
+  margin-bottom: 14px;
 }
 
 .fb-branch-logo {
-  width: 96px;
-  height: 96px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
   object-fit: contain;
   background: var(--fb-cream);
@@ -1225,10 +1237,10 @@ p {
   background: var(--fb-dark-green);
   color: var(--fb-white);
   border-radius: 26px;
-  padding: clamp(32px, 5vw, 56px);
+  padding: clamp(26px, 4vw, 42px);
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
-  gap: 32px;
+  gap: 24px;
   align-items: center;
 }
 
@@ -1251,7 +1263,7 @@ p {
 
 /* Page Hero */
 .page-hero {
-  padding: 54px 0 46px;
+  padding: 36px 0 30px;
   background: var(--fb-cream-soft);
   border-bottom: 1px solid var(--fb-line);
 }
@@ -1577,7 +1589,7 @@ p {
 
 /* Product Details */
 .product-detail-section {
-  padding: 52px 0 72px;
+  padding: 34px 0 52px;
 }
 
 .product-gallery-main {
@@ -1726,7 +1738,7 @@ p {
 /* Cart & Checkout */
 .cart-section,
 .checkout-section {
-  padding: 48px 0 84px;
+  padding: 32px 0 60px;
 }
 
 .cart-table-wrap {
@@ -2140,7 +2152,8 @@ body.page-checkout .fb-sticky-cart {
 
 .story-image img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
+  max-height: 360px;
   object-fit: cover;
   border-radius: 24px;
   box-shadow: var(--fb-shadow);
@@ -2158,7 +2171,7 @@ body.page-checkout .fb-sticky-cart {
 .site-footer {
   background: #132117;
   color: var(--fb-white);
-  padding: 64px 0 26px;
+  padding: 48px 0 22px;
 }
 
 .footer-brand {
@@ -2317,8 +2330,8 @@ body.page-checkout .fb-sticky-cart {
 
 .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  margin-top: 44px;
-  padding-top: 20px;
+  margin-top: 30px;
+  padding-top: 18px;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -3012,9 +3025,21 @@ body.page-subscription #subscriptionBookingSection {
 
 .fb-sub-media {
   position: relative;
-  aspect-ratio: 5 / 4;
+  height: 132px;
   overflow: hidden;
   background: var(--fb-cream-soft);
+}
+
+@media (min-width: 768px) {
+  .fb-sub-media {
+    height: 164px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fb-sub-media {
+    height: 192px;
+  }
 }
 
 .fb-sub-media img {
@@ -3025,7 +3050,7 @@ body.page-subscription #subscriptionBookingSection {
 }
 
 .fb-sub-info {
-  padding: 10px;
+  padding: 9px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -3038,19 +3063,19 @@ body.page-subscription #subscriptionBookingSection {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  margin-bottom: 10px;
+  margin-bottom: 7px;
 }
 
 .fb-sub-title {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
-  line-height: 1.3;
-  margin: 0 0 6px;
+  line-height: 1.28;
+  margin: 0 0 4px;
 }
 
 .fb-sub-desc {
-  font-size: 11.5px;
-  line-height: 1.42;
+  font-size: 11px;
+  line-height: 1.36;
   color: var(--fb-muted);
   margin: 0;
   display: -webkit-box;
@@ -3062,18 +3087,18 @@ body.page-subscription #subscriptionBookingSection {
 .fb-sub-footer {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   margin-top: auto;
 }
 
 .fb-sub-tier-tag {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   color: var(--fb-primary-green);
 }
 
 .fb-sub-price {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--fb-dark-green);
   line-height: 1.2;
@@ -3091,7 +3116,7 @@ body.page-subscription #subscriptionBookingSection {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin: 4px 0 6px;
+  margin: 2px 0 4px;
 }
 
 .fb-offer-save-pill {
@@ -3161,10 +3186,10 @@ body.page-subscription #subscriptionBookingSection {
 
 .fb-sub-btn {
   width: 100%;
-  height: 36px;
+  height: 34px;
   padding: 0 10px;
   border-radius: 10px;
-  font-size: 12.5px;
+  font-size: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3172,32 +3197,52 @@ body.page-subscription #subscriptionBookingSection {
 
 @media (min-width: 768px) {
   .fb-sub-info {
-    padding: 16px;
+    padding: 12px;
+  }
+  .fb-sub-body {
+    margin-bottom: 8px;
   }
   .fb-sub-title {
-    font-size: 17px;
+    font-size: 15.5px;
   }
   .fb-sub-desc {
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1.4;
     display: block;
     -webkit-line-clamp: unset;
     overflow: visible;
   }
   .fb-sub-price {
-    font-size: 20px;
+    font-size: 17.5px;
   }
   .fb-sub-breakdown {
-    font-size: 12px;
+    font-size: 11.5px;
   }
   .fb-sub-btn {
-    height: 38px;
-    font-size: 13.5px;
+    height: 36px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fb-sub-info {
+    padding: 13px 14px;
+  }
+  .fb-sub-title {
+    font-size: 16.5px;
+  }
+  .fb-sub-desc {
+    font-size: 12.5px;
+    line-height: 1.42;
+  }
+  .fb-sub-price {
+    font-size: 18px;
   }
 }
 
 /* Homepage Promotional Banner Carousel */
 .fb-promo-carousel-section {
-  padding: 12px 0 4px;
+  padding: 10px 0 8px;
   background: var(--fb-cream);
 }
 
@@ -3239,10 +3284,10 @@ body.page-subscription #subscriptionBookingSection {
 
 @media (min-width: 1024px) {
   .fb-promo-slide {
-    height: 400px;
-    min-height: 400px;
-    max-height: 400px;
-    padding: 32px 68px;
+    height: 432px;
+    min-height: 432px;
+    max-height: 432px;
+    padding: 32px 64px;
     gap: 36px;
   }
 }
@@ -3274,15 +3319,15 @@ body.page-subscription #subscriptionBookingSection {
 
 .fb-promo-heading {
   font-family: "DM Serif Display", Georgia, serif;
-  font-size: clamp(26px, 3.3vw, 46px);
+  font-size: clamp(32px, 3.8vw, 52px);
   font-weight: 400;
-  line-height: 1.08;
+  line-height: 1.06;
   margin: 0;
   color: var(--fb-banner-heading, var(--fb-dark-green));
 }
 
 .fb-promo-subheading {
-  font-size: clamp(17px, 2vw, 26px);
+  font-size: clamp(19px, 2.2vw, 27px);
   font-weight: 800;
   line-height: 1.2;
   margin: 0;
@@ -3290,12 +3335,12 @@ body.page-subscription #subscriptionBookingSection {
 }
 
 .fb-promo-desc {
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.48;
-  margin: 2px 0 6px;
+  margin: 2px 0 8px;
   color: var(--fb-banner-desc, var(--fb-text));
-  max-width: 560px;
+  max-width: 540px;
 }
 
 .fb-promo-cta-wrap {
@@ -3306,11 +3351,11 @@ body.page-subscription #subscriptionBookingSection {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 26px;
+  padding: 13px 28px;
   border-radius: 999px;
   background: var(--fb-banner-cta-bg, var(--fb-dark-green));
   color: var(--fb-banner-cta-color, var(--fb-white));
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 800;
   line-height: 1.2;
   transition: transform 0.2s ease, opacity 0.2s ease;
@@ -3331,8 +3376,8 @@ body.page-subscription #subscriptionBookingSection {
 }
 
 .fb-promo-img-main {
-  width: 280px;
-  height: 280px;
+  width: 312px;
+  height: 312px;
   aspect-ratio: 1 / 1;
   border-radius: 18px;
   overflow: hidden;
@@ -3358,8 +3403,8 @@ body.page-subscription #subscriptionBookingSection {
 }
 
 .fb-promo-img-addon {
-  width: 134px;
-  height: 134px;
+  width: 150px;
+  height: 150px;
   aspect-ratio: 1 / 1;
   border-radius: 14px;
   overflow: hidden;
