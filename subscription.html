@@ -6,7 +6,7 @@
     <title>Healthy Breakfast Subscriptions | Fresh Bowl™</title>
     <meta
       name="description"
-      content="15 & 30 Days of Healthy Breakfast from Fresh Bowl™ in SR Nagar and Pragathi Nagar. Choose Large Oats Bowl, Chocolate Oats Bowl, High Protein Oats Bowl, or PB Sandwich delivered fresh every morning."
+      content="15 & 30 Days of Healthy Breakfast from Fresh Bowl™ in SR Nagar and Pragathi Nagar. Choose Oats Bowl, Chocolate Oats Bowl, High Protein Oats Bowl, or PB Sandwich + Mini Oats Bowl combo delivered fresh every morning."
     />
     <meta property="og:title" content="Healthy Breakfast Subscriptions | Fresh Bowl™" />
     <meta
@@ -84,8 +84,8 @@
             <div class="col-lg-7">
               <h1>Healthy Breakfast Subscriptions</h1>
               <p id="subDurationLead" class="fb-sub-lead">30 Days of Healthy Breakfast</p>
-              <p class="fw-bold text-dark mb-2">
-                One Item Per Day • Freshly Prepared • Delivery Included in Plan Price
+              <p id="subHeroTagline" class="fw-bold text-dark mb-2">
+                Freshly Prepared • Single Bowls &amp; Daily Combo • Delivery Included in Plan Price
               </p>
               <p id="subHeroDesc" class="mb-4">
                 Your favourite breakfast, delivered fresh every morning! Select SR Nagar or Pragathi Nagar to view branch contact details and book your 15-day or 30-day plan on WhatsApp.
@@ -109,8 +109,8 @@
                   </div>
                 </div>
                 <ul class="fb-branch-meta mb-0">
-                  <li><i class="fa-solid fa-calendar-check"></i><span><strong>Durations:</strong> 15 Days &amp; 30 Days (1 freshly prepared item per day)</span></li>
-                  <li><i class="fa-solid fa-user"></i><span id="subBranchCardContact"><strong>Contacts:</strong> <a href="tel:+919392438030">9392438030</a> (SR Nagar) · <a href="tel:+917286999773">7286999773</a> (Pragathi Nagar)</span></li>
+                  <li><i class="fa-solid fa-calendar-check"></i><span><strong>Durations:</strong> 15 Days &amp; 30 Days (daily fresh delivery)</span></li>
+                  <li><i class="fa-solid fa-user"></i><span id="subBranchCardContact"><strong>Contacts:</strong> <a href="tel:+919392438030">9392438030</a> / <a href="tel:+919705202372">9705202372</a> (SR Nagar) · <a href="tel:+917286999773">7286999773</a> (Pragathi Nagar)</span></li>
                   <li><i class="fa-solid fa-motorcycle"></i><span><strong>0–3 KM:</strong> Free delivery • Above 3–6 KM: transparent delivery included in plan price</span></li>
                 </ul>
                 <div id="subBranchCardSelectWrap" class="mt-3">
@@ -184,7 +184,7 @@
               <span class="eyebrow mb-1">Transparent Pricing</span>
               <h2 class="mb-3">Subscription Delivery Policy</h2>
               <p class="mb-2">
-                All subscription prices dynamically displayed above already include the applicable duration-based delivery charge (50% of the 30-day delivery charge for 15-day plans). No hidden or duplicate charges are added.
+                All subscription prices dynamically displayed above already include the applicable delivery charge for the entire selected duration. No hidden or duplicate charges are added.
               </p>
               <p class="small text-muted mb-0">
                 Note: The regular ₹100 minimum purchase free-delivery rule applies only to individual food orders and is separate from 15-day and 30-day breakfast subscriptions.
@@ -247,10 +247,10 @@
                   <div class="col-md-6">
                     <label for="subPlanSelect" class="form-label">Selected Subscription Plan *</label>
                     <select id="subPlanSelect" class="form-select" required>
-                      <option value="large-oats-bowl">Large Oats Bowl (₹2,800 base)</option>
+                      <option value="large-oats-bowl">Oats Bowl (₹2,800 base)</option>
                       <option value="chocolate-oats-bowl">Chocolate Oats Bowl (₹3,600 base)</option>
                       <option value="high-protein-oats-bowl">High Protein Oats Bowl (₹4,000 base)</option>
-                      <option value="pb-sandwich">PB Sandwich (₹1,900 base)</option>
+                      <option value="pb-sandwich">PB Sandwich + Mini Oats Bowl (₹3,700 base)</option>
                     </select>
                   </div>
                   <div class="col-md-6">
@@ -281,32 +281,26 @@
                     <input id="subBranchInput" type="text" class="form-control" value="Select a branch above" readonly />
                   </div>
                   <div id="subAddonGroup" class="col-12 d-none">
-                    <span class="form-label d-block mb-2">Choose Your FREE Add-on *</span>
-                    <div class="row g-2" role="radiogroup" aria-label="Choose your free add-on">
+                    <span class="form-label d-block mb-2">Get 7 Days FREE — Choose Boiled Egg or Ragi Java *</span>
+                    <div class="row g-2" role="radiogroup" aria-label="Choose your 7-day free add-on">
                       <div class="col-sm-6">
                         <label class="distance-option">
                           <input type="radio" name="subFreeAddon" value="boiled-egg" />
-                          <span>Boiled Egg — FREE</span>
+                          <span>Boiled Egg (7 Days FREE)</span>
                         </label>
                       </div>
                       <div class="col-sm-6">
                         <label class="distance-option">
                           <input type="radio" name="subFreeAddon" value="ragi-java" />
-                          <span>Ragi Java — FREE</span>
-                        </label>
-                      </div>
-                      <div class="col-12">
-                        <label class="distance-option">
-                          <input type="radio" name="subFreeAddon" value="both-alternating" />
-                          <span>Both (Alternatively) — FREE</span>
+                          <span>Ragi Java (7 Days FREE)</span>
                         </label>
                       </div>
                     </div>
                     <div id="subAddonError" class="text-danger small fw-semibold mt-1 d-none" role="alert">
-                      Please select Boiled Egg, Ragi Java, or Both (Alternatively) as your complimentary add-on.
+                      Please select either Boiled Egg or Ragi Java for your 7-day FREE add-on.
                     </div>
                     <small class="text-muted d-block mt-1">
-                      Included with eligible 30-day bowl plans at no extra cost (add-on delivery schedule confirmed on WhatsApp).
+                      Save Up to ₹203 — complimentary add-on is provided for 7 days only on eligible SR Nagar 30-day plans (not all 30 days).
                     </small>
                   </div>
                   <div class="col-12">
@@ -351,8 +345,8 @@
                 <div class="summary-line"><span>Total Servings</span><strong id="subSummaryServings">30 Servings</strong></div>
                 <div class="summary-line"><span>Quantity</span><strong id="subSummaryQty">One Item Per Day</strong></div>
                 <div class="summary-line"><span>Base Plan Price</span><strong id="subSummaryBase">₹2,800</strong></div>
-                <div id="subSummaryOfferRow" class="summary-line d-none"><span>30-Day Bowl Offer</span><strong id="subSummaryOffer" class="text-success">Save ₹200</strong></div>
-                <div id="subSummaryAddonRow" class="summary-line d-none"><span>Complimentary Add-on</span><strong id="subSummaryAddon">Choose Egg or Ragi Java</strong></div>
+                <div id="subSummaryOfferRow" class="summary-line d-none"><span id="subSummaryOfferLabel">30-Day Special Offer</span><strong id="subSummaryOffer" class="text-success">Get 7 Days FREE (Save Up to ₹203)</strong></div>
+                <div id="subSummaryAddonRow" class="summary-line d-none"><span>Complimentary Add-on (7 Days Only)</span><strong id="subSummaryAddon">Choose Boiled Egg or Ragi Java</strong></div>
                 <div class="summary-line"><span>Delivery Charge</span><strong id="subSummaryDelivery">₹0 (Free 0–3 KM)</strong></div>
                 <div class="summary-line total"><span>Final Subscription Price</span><strong id="subSummaryTotal">₹2,800</strong></div>
 
@@ -419,7 +413,7 @@
           <div class="col-lg-4">
             <h4>Our Branches</h4>
             <p class="mb-2">
-              <strong class="text-white">SR Nagar (Stall: SR Nagar Metro):</strong> <a href="tel:+919392438030">9392438030</a> ·
+              <strong class="text-white">SR Nagar (SR Nagar Metro Station, TVS Showroom Front):</strong> <a href="tel:+919392438030">9392438030</a> / <a href="tel:+919705202372">9705202372</a> ·
               <a href="https://wa.me/919392438030" target="_blank" rel="noopener noreferrer">WhatsApp</a>
             </p>
             <p class="mb-2">

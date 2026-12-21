@@ -15,36 +15,9 @@
    */
   const PROMO_BANNERS = [
     {
-      id: "monthly-combo-offer",
-      eyebrow: "30-DAY SUBSCRIPTION OFFER",
-      heading: "Healthy Breakfast.",
-      subheading: "FREE Egg or Ragi Java!",
-      description: "Choose your complimentary add-on with an eligible 30-day plan.",
-      backgroundColor: "#EAF3D8",
-      textColor: "#17251B",
-      eyebrowColor: "#2E7D32",
-      headingColor: "#075E20",
-      subheadingColor: "#C62828",
-      descriptionColor: "#2C4232",
-      ctaBg: "#075E20",
-      ctaColor: "#FFFFFF",
-      ctaText: "Explore Plans →",
-      ctaUrl: "subscription.html?duration=30",
-      isDark: false,
-      images: [
-        { src: "img/products/oats-bowl-1.webp", alt: "Fresh Bowl Large Oats Bowl", role: "main" },
-        { src: "img/products/boiled-egg-1.webp", alt: "Fresh Boiled Egg", role: "addon" },
-        { src: "img/products/ragi-java-1.webp", alt: "Traditional Ragi Java", role: "addon" }
-      ],
-      displayOrder: 1,
-      active: true,
-      startDate: null,
-      expiryDate: null
-    },
-    {
-      id: "good-mood-good-food",
+      id: "good-food-good-mood",
       eyebrow: "EAT HEALTHY • LIVE HEALTHY",
-      heading: "Good Mood. Good Food.",
+      heading: "Good Food. Good Mood.",
       subheading: "Fresh Bowls. Healthy Bites. Happy You.",
       description: "Freshly prepared oats bowls, wholesome sandwiches and healthy favourites delivered to your doorstep.",
       backgroundColor: "#F6F4E6",
@@ -64,22 +37,49 @@
         { src: "img/products/chocolate-oats-bowl-1.webp", alt: "Fresh Bowl Chocolate Oats Bowl", role: "addon" },
         { src: "img/products/nutri-sandwich-1.webp", alt: "Fresh Bowl Nutri Sandwich with brown bread, banana and peanut butter", role: "addon" }
       ],
+      displayOrder: 1,
+      active: true,
+      startDate: null,
+      expiryDate: null
+    },
+    {
+      id: "monthly-offer-banner",
+      eyebrow: "SR NAGAR 30-DAY SPECIAL OFFER",
+      heading: "Get 7 Days FREE",
+      subheading: "Boiled Egg or Ragi Java",
+      description: "Save Up to ₹203 · Available with eligible 30-day plans",
+      backgroundColor: "#EAF3D8",
+      textColor: "#17251B",
+      eyebrowColor: "#2E7D32",
+      headingColor: "#075E20",
+      subheadingColor: "#C62828",
+      descriptionColor: "#2C4232",
+      ctaBg: "#075E20",
+      ctaColor: "#FFFFFF",
+      ctaText: "Explore Plans →",
+      ctaUrl: "subscription.html?duration=30#subscriptionPlansSection",
+      isDark: false,
+      images: [
+        { src: "img/products/oats-bowl-1.webp", alt: "Fresh Bowl Oats Bowl 30-day plan", role: "main" },
+        { src: "img/products/boiled-egg-1.webp", alt: "Fresh Boiled Egg", role: "addon" },
+        { src: "img/products/ragi-java-1.webp", alt: "Traditional Ragi Java", role: "addon" }
+      ],
       displayOrder: 2,
       active: true,
       startDate: null,
       expiryDate: null
     },
     {
-      id: "subscription-savings",
-      eyebrow: "30 DAYS OF HEALTHY BREAKFAST",
-      heading: "Save ₹200",
-      subheading: "+ FREE Egg or Ragi Java",
-      description: "Large Oats Bowl plan from ₹2,800 · Chocolate ₹3,600 · High Protein ₹4,000",
+      id: "thirty-day-plans",
+      eyebrow: "MONTHLY SUBSCRIPTION PLANS",
+      heading: "30 Days of Healthy Breakfast",
+      subheading: "Starting at ₹2,800",
+      description: "Freshly prepared bowls & daily combo. Free delivery within 3 KM.",
       backgroundColor: "#FFF1D4",
       textColor: "#17251B",
       eyebrowColor: "#075E20",
       headingColor: "#075E20",
-      subheadingColor: "#C62828",
+      subheadingColor: "#2E7D32",
       descriptionColor: "#3B4A3E",
       ctaBg: "#075E20",
       ctaColor: "#FFFFFF",
@@ -87,7 +87,7 @@
       ctaUrl: "subscription.html?duration=30#subscriptionPlansSection",
       isDark: false,
       images: [
-        { src: "img/products/oats-bowl-1.webp", alt: "Large Oats Bowl 30-day plan", role: "main" },
+        { src: "img/products/oats-bowl-1.webp", alt: "Oats Bowl 30-day plan", role: "main" },
         { src: "img/products/chocolate-oats-bowl-1.webp", alt: "Chocolate Oats Bowl 30-day plan", role: "addon" },
         { src: "img/products/high-protein-oats-bowl-1.webp", alt: "High Protein Oats Bowl 30-day plan", role: "addon" }
       ],
@@ -100,8 +100,8 @@
       id: "fifteen-day-plans",
       eyebrow: "YOUR HEALTHY ROUTINE STARTS HERE",
       heading: "15 Days. 15 Healthy Breakfasts.",
-      subheading: "Starting at ₹1,000",
-      description: "Freshly prepared. One item every day.",
+      subheading: "Starting at ₹1,400",
+      description: "Freshly prepared every morning. Free delivery within 3 KM.",
       backgroundColor: "#DFEDE2",
       textColor: "#17251B",
       eyebrowColor: "#2E7D32",
@@ -115,7 +115,7 @@
       isDark: false,
       images: [
         { src: "img/products/nutri-sandwich-1.webp", alt: "Fresh Bowl Nutri Sandwich", role: "main" },
-        { src: "img/products/oats-bowl-2.webp", alt: "Fresh Bowl Large Oats Bowl", role: "addon" },
+        { src: "img/products/oats-bowl-2.webp", alt: "Fresh Bowl Oats Bowl", role: "addon" },
         { src: "img/products/chocolate-oats-bowl-2.webp", alt: "Fresh Bowl Chocolate Oats Bowl", role: "addon" }
       ],
       displayOrder: 4,
@@ -178,45 +178,47 @@
 
     const offer30 = subApi.getOfferSummary(30, referenceDate);
     const fmt = subApi.formatRupees;
+    const branchId = subApi.resolveBranchId ? subApi.resolveBranchId() : "sr-nagar";
 
-    if (banner.id === "monthly-combo-offer") {
-      return {
-        ...banner,
-        active: banner.active && offer30.active,
-        subheading: offer30.addonTag ? `${offer30.addonTag}!` : banner.subheading,
-        startDate: banner.startDate || offer30.startDate,
-        expiryDate: banner.expiryDate || offer30.expiryDate
-      };
+    if (banner.id === "monthly-offer-banner") {
+      if (offer30.type === "free-addon") {
+        return {
+          ...banner,
+          active: banner.active && offer30.active,
+          eyebrow: branchId === "sr-nagar" ? "SR NAGAR 30-DAY SPECIAL OFFER" : "30-DAY SPECIAL OFFER",
+          heading: offer30.title || banner.heading,
+          subheading: offer30.subtitle || banner.subheading,
+          description: `${offer30.savingsTag} · Available with eligible 30-day plans`
+        };
+      }
+      if (offer30.type === "price-discount") {
+        return {
+          ...banner,
+          active: banner.active && offer30.active,
+          eyebrow: "PRAGATHI NAGAR 30-DAY OFFER",
+          heading: offer30.savingsTag,
+          subheading: "On Eligible 30-Day Bowl Plans",
+          description: "Large Oats Bowl ₹2,800 · Chocolate ₹3,600 · High Protein ₹4,000"
+        };
+      }
+      return { ...banner, active: false };
     }
 
-    if (banner.id === "subscription-savings") {
-      const large = subApi.getPlanOfferInfo("large-oats-bowl", 30, referenceDate);
-      const choco = subApi.getPlanOfferInfo("chocolate-oats-bowl", 30, referenceDate);
-      const hp = subApi.getPlanOfferInfo("high-protein-oats-bowl", 30, referenceDate);
-      const dynamicDesc =
-        large?.basePrice && choco?.basePrice && hp?.basePrice
-          ? `Large Oats Bowl plan from ${fmt(large.basePrice)} · Chocolate ${fmt(choco.basePrice)} · High Protein ${fmt(hp.basePrice)}`
-          : banner.description;
-
+    if (banner.id === "thirty-day-plans") {
+      const plans30 = subApi.getPlans(referenceDate, branchId);
+      const min30 = Math.min(...plans30.map((p) => p.basePrices[30]));
       return {
         ...banner,
-        active: banner.active && offer30.active,
-        heading: offer30.savingsTag || banner.heading,
-        subheading: offer30.addonTag ? `+ ${offer30.addonTag}` : banner.subheading,
-        description: dynamicDesc,
-        startDate: banner.startDate || offer30.startDate,
-        expiryDate: banner.expiryDate || offer30.expiryDate
+        subheading: `Starting at ${fmt(min30)}`
       };
     }
 
     if (banner.id === "fifteen-day-plans") {
-      const pb15 = subApi.getPlanOfferInfo("pb-sandwich", 15, referenceDate);
+      const plans15 = subApi.getPlans(referenceDate, branchId);
+      const min15 = Math.min(...plans15.map((p) => p.basePrices[15]));
       return {
         ...banner,
-        subheading:
-          typeof pb15?.basePrice === "number"
-            ? `Starting at ${fmt(pb15.basePrice)}`
-            : banner.subheading
+        subheading: `Starting at ${fmt(min15)}`
       };
     }
 
@@ -325,7 +327,6 @@
     const dotsWrap = document.getElementById("fbPromoDots");
     const prevBtn = document.getElementById("fbPromoPrev");
     const nextBtn = document.getElementById("fbPromoNext");
-    const pauseBtn = document.getElementById("fbPromoPause");
     const liveStatus = document.getElementById("fbPromoStatus");
 
     if (!viewport || !track) return;
@@ -370,6 +371,7 @@
     let snapFallbackTimer = null;
     let userPaused = prefersReducedMotion;
     let hoverOrFocusPaused = false;
+    let lastTouchTime = 0;
     let isTransitioning = false;
 
     function applyTransform(animate) {
@@ -393,18 +395,6 @@
         const current = banners[activeIndex];
         liveStatus.textContent = `Offer ${activeIndex + 1} of ${totalReal}: ${current.heading} ${current.subheading}`;
       }
-    }
-
-    function syncPauseButton() {
-      if (!pauseBtn) return;
-      pauseBtn.setAttribute("aria-pressed", userPaused ? "true" : "false");
-      pauseBtn.setAttribute(
-        "aria-label",
-        userPaused ? "Play promotional slideshow" : "Pause promotional slideshow"
-      );
-      pauseBtn.innerHTML = userPaused
-        ? '<i class="fa-solid fa-play" aria-hidden="true"></i><span class="visually-hidden">Play</span>'
-        : '<i class="fa-solid fa-pause" aria-hidden="true"></i><span class="visually-hidden">Pause</span>';
     }
 
     function clearAutoplay() {
@@ -483,20 +473,24 @@
       moveToTrackIndex(targetTrack);
     }
 
+    const ac = typeof global.AbortController === "function" ? new global.AbortController() : null;
+    const listenerOpts = ac ? { signal: ac.signal } : undefined;
+    const passiveOpts = ac ? { passive: true, signal: ac.signal } : { passive: true };
+
     track.addEventListener("transitionend", (event) => {
       if (event.target !== track) return;
       settleBoundarySnap();
-    });
+    }, listenerOpts);
 
     prevBtn?.addEventListener("click", () => {
       goPrev();
       startAutoplay();
-    });
+    }, listenerOpts);
 
     nextBtn?.addEventListener("click", () => {
       goNext();
       startAutoplay();
-    });
+    }, listenerOpts);
 
     dotsWrap?.addEventListener("click", (event) => {
       const dot = event.target.closest("[data-promo-dot]");
@@ -504,32 +498,24 @@
       const idx = parseInt(dot.getAttribute("data-promo-dot"), 10);
       goToSlide(idx);
       startAutoplay();
-    });
+    }, listenerOpts);
 
-    pauseBtn?.addEventListener("click", () => {
-      userPaused = !userPaused;
-      syncPauseButton();
-      if (userPaused) {
-        clearAutoplay();
-      } else {
-        startAutoplay();
-      }
-    });
-
-    root.addEventListener("mouseenter", () => {
+    root.addEventListener("mouseenter", (event) => {
+      if (Date.now() - lastTouchTime < 1000) return;
+      if (event?.sourceCapabilities?.firesTouchEvents) return;
       hoverOrFocusPaused = true;
       clearAutoplay();
-    });
+    }, listenerOpts);
 
     root.addEventListener("mouseleave", () => {
       hoverOrFocusPaused = false;
       startAutoplay();
-    });
+    }, listenerOpts);
 
     root.addEventListener("focusin", () => {
       hoverOrFocusPaused = true;
       clearAutoplay();
-    });
+    }, listenerOpts);
 
     root.addEventListener("focusout", (event) => {
       const nextTarget = event.relatedTarget;
@@ -537,7 +523,7 @@
         hoverOrFocusPaused = false;
         startAutoplay();
       }
-    });
+    }, listenerOpts);
 
     root.addEventListener("keydown", (event) => {
       if (event.key === "ArrowRight") {
@@ -549,7 +535,7 @@
         goPrev();
         startAutoplay();
       }
-    });
+    }, listenerOpts);
 
     // Touch swipe support (mobile)
     let touchStartX = 0;
@@ -561,18 +547,20 @@
       (event) => {
         const touch = event.touches?.[0];
         if (!touch) return;
+        lastTouchTime = Date.now();
         touchStartX = touch.clientX;
         touchStartY = touch.clientY;
         isTrackingTouch = true;
         hoverOrFocusPaused = true;
         clearAutoplay();
       },
-      { passive: true }
+      passiveOpts
     );
 
     viewport.addEventListener(
       "touchend",
       (event) => {
+        lastTouchTime = Date.now();
         if (!isTrackingTouch) return;
         isTrackingTouch = false;
         const touch = event.changedTouches?.[0];
@@ -587,36 +575,48 @@
         hoverOrFocusPaused = false;
         startAutoplay();
       },
-      { passive: true }
+      passiveOpts
     );
 
     viewport.addEventListener(
       "touchcancel",
       () => {
+        lastTouchTime = Date.now();
         isTrackingTouch = false;
         hoverOrFocusPaused = false;
         startAutoplay();
       },
-      { passive: true }
+      passiveOpts
     );
 
-    document.addEventListener("visibilitychange", () => {
+    function destroy() {
+      clearAutoplay();
+      if (snapFallbackTimer) {
+        clearTimeout(snapFallbackTimer);
+        snapFallbackTimer = null;
+      }
+      ac?.abort();
+      if (visibilityHandler) {
+        document.removeEventListener?.("visibilitychange", visibilityHandler);
+      }
+    }
+
+    const visibilityHandler = () => {
       if (document.hidden) {
         clearAutoplay();
       } else {
         startAutoplay();
       }
-    });
+    };
+    document.addEventListener("visibilitychange", visibilityHandler);
 
     if (totalReal <= 1) {
       prevBtn?.classList.add("d-none");
       nextBtn?.classList.add("d-none");
-      pauseBtn?.classList.add("d-none");
     }
 
     applyTransform(false);
     syncIndicators();
-    syncPauseButton();
     startAutoplay();
 
     return {
@@ -626,12 +626,27 @@
       prev: goPrev,
       goTo: goToSlide,
       isPaused: () => userPaused || hoverOrFocusPaused || Boolean(document.hidden),
-      togglePause: () => pauseBtn?.click()
+      destroy
     };
   }
 
+  let activeTeardown = null;
+
   document.addEventListener("DOMContentLoaded", () => {
-    initPromoCarousel();
+    if (typeof activeTeardown === "function") activeTeardown();
+    const controller = initPromoCarousel();
+    activeTeardown = controller?.destroy || null;
+  });
+
+  global.addEventListener("freshbowl:branch-changed", () => {
+    const root = document.getElementById("fbPromoCarousel");
+    if (!root) return;
+    if (typeof activeTeardown === "function") {
+      activeTeardown();
+      activeTeardown = null;
+    }
+    const controller = initPromoCarousel();
+    activeTeardown = controller?.destroy || null;
   });
 
   global.FreshBowlPromoBanners = {

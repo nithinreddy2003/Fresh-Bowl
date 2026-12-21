@@ -13,18 +13,21 @@
       name: "SR Nagar",
       shortLabel: "Near SR Nagar",
       phone: "9392438030",
+      secondaryPhone: "9705202372",
       internationalPhone: "+919392438030",
+      secondaryInternationalPhone: "+919705202372",
       whatsapp: "919392438030",
+      secondaryWhatsapp: "919705202372",
       whatsappUrl: "https://wa.me/919392438030",
       deliveryRadiusKm: 3,
       freeDeliveryMinOrder: 100,
       deliveryText: "Free home delivery within 3 km (minimum purchase ₹100).",
       logo: "img/logos/fresh-bowl-sr-nagar.webp",
       tagline: "Eat Healthy • Live Healthy",
-      locationLabel: "SR Nagar Metro",
+      locationLabel: "SR Nagar Metro Station, TVS Showroom Front",
       subscriptionTitle: "SR Nagar Monthly Subscriptions",
       contactName: "Rajashekhar",
-      contactDisplay: "Rajashekhar – 9392438030"
+      contactDisplay: "Rajashekhar – 9392438030 / 9705202372"
     },
     "pragathi-nagar": {
       id: "pragathi-nagar",

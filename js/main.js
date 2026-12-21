@@ -484,10 +484,12 @@
           const fmt = global.FreshBowlSubscription.formatRupees;
           const p30 = global.FreshBowlSubscription.getPlanPricing(linkedPlan.id, "0-3", 30);
           const p15 = global.FreshBowlSubscription.getPlanPricing(linkedPlan.id, "0-3", 15);
-          const offer30Html = p30.offer.eligible
-            ? `${global.FreshBowlSubscription.renderOfferTagsHtml(p30.offer, escapeHtml)}
-               <div class="fb-detail-sub-price"><del class="fb-sub-old-price">${escapeHtml(fmt(p30.originalBasePrice))}</del> <strong>${escapeHtml(fmt(p30.basePrice))}</strong> <span class="small text-muted">/ 30 Days</span></div>`
-            : `<div class="fb-detail-sub-price"><strong>${escapeHtml(fmt(p30.basePrice))}</strong> <span class="small text-muted">/ 30 Days</span></div>`;
+          const offer30Html =
+            p30.offer.eligible && p30.offer.type === "price-discount" && typeof p30.originalBasePrice === "number"
+              ? `${global.FreshBowlSubscription.renderOfferTagsHtml(p30.offer, escapeHtml)}
+                 <div class="fb-detail-sub-price"><del class="fb-sub-old-price">${escapeHtml(fmt(p30.originalBasePrice))}</del> <strong>${escapeHtml(fmt(p30.basePrice))}</strong> <span class="small text-muted">/ 30 Days</span></div>`
+              : `${p30.offer.eligible ? global.FreshBowlSubscription.renderOfferTagsHtml(p30.offer, escapeHtml) : ""}
+                 <div class="fb-detail-sub-price"><strong>${escapeHtml(fmt(p30.basePrice))}</strong> <span class="small text-muted">/ 30 Days</span></div>`;
 
           subBox.classList.remove("d-none");
           subBox.innerHTML = `

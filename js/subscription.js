@@ -1,29 +1,13 @@
 /**
- * Fresh Bowl™ — Breakfast Subscription & Promotional Offer Module
- * Single source of truth for subscription durations, original & promotional base prices,
- * complimentary add-ons, offer scheduling/eligibility, delivery charges, and WhatsApp routing.
+ * Fresh Bowl™ — Branch-Aware Breakfast Subscription & Offer Module
+ * Single source of truth for SR Nagar & Pragathi Nagar subscription plans,
+ * duration-based delivery charges, branch-specific offers, and WhatsApp routing.
  * Completely separate from the regular shopping cart.
  */
 (function (global) {
   "use strict";
 
-  const DURATIONS = {
-    15: {
-      days: 15,
-      label: "15 Days",
-      shortLabel: "15-Day Plan",
-      servings: 15,
-      deliveryMultiplier: 0.5
-    },
-    30: {
-      days: 30,
-      label: "30 Days",
-      shortLabel: "30-Day Plan",
-      servings: 30,
-      deliveryMultiplier: 1
-    }
-  };
-
+  const DEFAULT_BRANCH_ID = "sr-nagar";
   const DEFAULT_DURATION_DAYS = 30;
   const STALE_SUBSCRIPTION_CACHE_KEYS = [
     "freshBowlSelectedSubscription",
@@ -31,135 +15,191 @@
     "freshBowlSubscriptionDraft"
   ];
 
-  const DISTANCE_TIERS = [
-    {
-      id: "0-3",
-      label: "0–3 KM",
-      shortLabel: "0–3 KM",
-      monthlyDeliveryCharge: 0,
-      contactOnly: false
+  const DURATIONS = {
+    15: {
+      days: 15,
+      label: "15 Days",
+      shortLabel: "15-Day Plan",
+      servings: 15
     },
-    {
-      id: "3-4",
-      label: "Above 3–4 KM",
-      shortLabel: "3–4 KM",
-      monthlyDeliveryCharge: 549,
-      contactOnly: false
-    },
-    {
-      id: "4-5",
-      label: "Above 4–5 KM",
-      shortLabel: "4–5 KM",
-      monthlyDeliveryCharge: 699,
-      contactOnly: false
-    },
-    {
-      id: "5-6",
-      label: "Above 5–6 KM",
-      shortLabel: "5–6 KM",
-      monthlyDeliveryCharge: 849,
-      contactOnly: false
-    },
-    {
-      id: "above-6",
-      label: "Above 6 KM",
-      shortLabel: "Above 6 KM",
-      monthlyDeliveryCharge: null,
-      contactOnly: true
+    30: {
+      days: 30,
+      label: "30 Days",
+      shortLabel: "30-Day Plan",
+      servings: 30
     }
+  };
+
+  const DISTANCE_TIERS = [
+    { id: "0-3", label: "0–3 KM", shortLabel: "0–3 KM", contactOnly: false },
+    { id: "3-4", label: "Above 3–4 KM", shortLabel: "3–4 KM", contactOnly: false },
+    { id: "4-5", label: "Above 4–5 KM", shortLabel: "4–5 KM", contactOnly: false },
+    { id: "5-6", label: "Above 5–6 KM", shortLabel: "5–6 KM", contactOnly: false },
+    { id: "above-6", label: "Above 6 KM", shortLabel: "Above 6 KM", contactOnly: true }
   ];
 
-  const COMPLIMENTARY_ADDONS = [
+  const SR_NAGAR_FREE_ADDONS = [
     {
       id: "boiled-egg",
       label: "Boiled Egg",
-      displayLabel: "Boiled Egg — FREE"
+      displayLabel: "Boiled Egg (7 Days FREE)"
     },
     {
       id: "ragi-java",
       label: "Ragi Java",
-      displayLabel: "Ragi Java — FREE"
-    },
-    {
-      id: "both-alternating",
-      label: "Both (Alternatively)",
-      displayLabel: "Both (Alternatively) — FREE",
-      scheduleNote: "Day 1: Boiled Egg, Day 2: Ragi Java (alternating daily)"
+      displayLabel: "Ragi Java (7 Days FREE)"
     }
   ];
 
-  /**
-   * Centralized Promotional Offer Configuration
-   * Toggling `active`, `startDate`, or `expiryDate` updates banners, cards,
-   * product details, booking summary, and WhatsApp messages globally.
-   */
-  const PROMO_OFFERS = {
-    "30-day-bowl-offer": {
-      id: "30-day-bowl-offer",
-      active: true,
-      startDate: null,
-      expiryDate: null,
-      durationDays: 30,
-      eligiblePlanIds: [
-        "large-oats-bowl",
-        "chocolate-oats-bowl",
-        "high-protein-oats-bowl"
-      ],
-      originalBasePrices: {
-        "large-oats-bowl": 3000,
-        "chocolate-oats-bowl": 3800,
-        "high-protein-oats-bowl": 4200
+  const BRANCH_SUBSCRIPTION_CONFIGS = {
+    "sr-nagar": {
+      branchId: "sr-nagar",
+      deliveryCharges: {
+        15: { "0-3": 0, "3-4": 275, "4-5": 350, "5-6": 425, "above-6": null },
+        30: { "0-3": 0, "3-4": 549, "4-5": 699, "5-6": 849, "above-6": null }
       },
-      offerBasePrices: {
-        "large-oats-bowl": 2800,
-        "chocolate-oats-bowl": 3600,
-        "high-protein-oats-bowl": 4000
+      offer: {
+        id: "sr-nagar-7-day-free-addon",
+        type: "free-addon",
+        active: true,
+        startDate: null,
+        expiryDate: null,
+        durationDays: 30,
+        eligiblePlanIds: [
+          "large-oats-bowl",
+          "chocolate-oats-bowl",
+          "high-protein-oats-bowl",
+          "pb-sandwich"
+        ],
+        addonDurationDays: 7,
+        maxValueAmount: 203,
+        title: "Get 7 Days FREE",
+        subtitle: "Boiled Egg or Ragi Java",
+        savingsTag: "Save Up to ₹203",
+        badgeTag: "7 Days FREE — Egg or Ragi Java",
+        addons: SR_NAGAR_FREE_ADDONS
       },
-      savingsAmount: 200,
-      savingsTag: "Save ₹200",
-      addonTag: "FREE Egg or Ragi Java",
-      addons: COMPLIMENTARY_ADDONS
+      plans: [
+        {
+          id: "large-oats-bowl",
+          productId: "oats-bowl",
+          name: "Oats Bowl",
+          dailyServing: "One Item Per Day",
+          isCombo: false,
+          regularBasePrices: { 15: 1400, 30: 2800 }
+        },
+        {
+          id: "chocolate-oats-bowl",
+          productId: "chocolate-oats-bowl",
+          name: "Chocolate Oats Bowl",
+          dailyServing: "One Item Per Day",
+          isCombo: false,
+          regularBasePrices: { 15: 1800, 30: 3600 }
+        },
+        {
+          id: "high-protein-oats-bowl",
+          productId: "high-protein-oats-bowl",
+          name: "High Protein Oats Bowl",
+          dailyServing: "One Item Per Day",
+          isCombo: false,
+          regularBasePrices: { 15: 2000, 30: 4000 }
+        },
+        {
+          id: "pb-sandwich",
+          aliases: ["pb-sandwich-mini-oats-combo"],
+          productId: "nutri-sandwich",
+          secondaryProductId: "mini-oats-bowl",
+          customImage: "img/products/pb-sandwich-mini-oats-combo.webp",
+          name: "PB Sandwich + Mini Oats Bowl",
+          dailyServing: "2 Items Per Day",
+          isCombo: true,
+          regularBasePrices: { 15: 1850, 30: 3700 }
+        }
+      ]
+    },
+    "pragathi-nagar": {
+      branchId: "pragathi-nagar",
+      deliveryCharges: {
+        15: { "0-3": 0, "3-4": 274.5, "4-5": 349.5, "5-6": 424.5, "above-6": null },
+        30: { "0-3": 0, "3-4": 549, "4-5": 699, "5-6": 849, "above-6": null }
+      },
+      offer: {
+        id: "pragathi-30-day-bowl-offer",
+        type: "price-discount",
+        active: true,
+        startDate: null,
+        expiryDate: null,
+        durationDays: 30,
+        eligiblePlanIds: [
+          "large-oats-bowl",
+          "chocolate-oats-bowl",
+          "high-protein-oats-bowl"
+        ],
+        originalBasePrices: {
+          "large-oats-bowl": 3000,
+          "chocolate-oats-bowl": 3800,
+          "high-protein-oats-bowl": 4200
+        },
+        offerBasePrices: {
+          "large-oats-bowl": 2800,
+          "chocolate-oats-bowl": 3600,
+          "high-protein-oats-bowl": 4000
+        },
+        savingsAmount: 200,
+        savingsTag: "Save ₹200",
+        badgeTag: "Save ₹200"
+      },
+      plans: [
+        {
+          id: "large-oats-bowl",
+          productId: "oats-bowl",
+          name: "Large Oats Bowl",
+          dailyServing: "One Item Per Day",
+          isCombo: false,
+          regularBasePrices: { 15: 1400, 30: 3000 }
+        },
+        {
+          id: "chocolate-oats-bowl",
+          productId: "chocolate-oats-bowl",
+          name: "Chocolate Oats Bowl",
+          dailyServing: "One Item Per Day",
+          isCombo: false,
+          regularBasePrices: { 15: 1800, 30: 3800 }
+        },
+        {
+          id: "high-protein-oats-bowl",
+          productId: "high-protein-oats-bowl",
+          name: "High Protein Oats Bowl",
+          dailyServing: "One Item Per Day",
+          isCombo: false,
+          regularBasePrices: { 15: 2000, 30: 4200 }
+        },
+        {
+          id: "pb-sandwich",
+          productId: "nutri-sandwich",
+          name: "PB Sandwich",
+          dailyServing: "One Item Per Day",
+          isCombo: false,
+          regularBasePrices: { 15: 1000, 30: 1900 }
+        }
+      ]
     }
   };
 
-  const SUBSCRIPTION_PLANS = [
-    {
-      id: "large-oats-bowl",
-      productId: "oats-bowl",
-      name: "Large Oats Bowl",
-      regularBasePrices: {
-        15: 1400,
-        30: 3000
-      }
-    },
-    {
-      id: "chocolate-oats-bowl",
-      productId: "chocolate-oats-bowl",
-      name: "Chocolate Oats Bowl",
-      regularBasePrices: {
-        15: 1800,
-        30: 3800
-      }
-    },
-    {
-      id: "high-protein-oats-bowl",
-      productId: "high-protein-oats-bowl",
-      name: "High Protein Oats Bowl",
-      regularBasePrices: {
-        15: 2000,
-        30: 4200
-      }
-    },
-    {
-      id: "pb-sandwich",
-      productId: "nutri-sandwich",
-      name: "PB Sandwich",
-      regularBasePrices: {
-        15: 1000,
-        30: 1900
-      }
+  function resolveBranchId(branchId) {
+    if (branchId && BRANCH_SUBSCRIPTION_CONFIGS[branchId]) {
+      return branchId;
     }
-  ];
+    const selectedId = global.FreshBowlBranches?.getSelectedId?.();
+    if (selectedId && BRANCH_SUBSCRIPTION_CONFIGS[selectedId]) {
+      return selectedId;
+    }
+    return DEFAULT_BRANCH_ID;
+  }
+
+  function getBranchConfig(branchId) {
+    return BRANCH_SUBSCRIPTION_CONFIGS[resolveBranchId(branchId)];
+  }
 
   function toIsoDateOnly(dateObj) {
     const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
@@ -189,105 +229,174 @@
     return Boolean(DURATIONS[parsed]);
   }
 
-  function getPlanRaw(planId) {
-    return SUBSCRIPTION_PLANS.find((p) => p.id === planId) || null;
+  function getPlanRaw(planId, branchId) {
+    const cfg = getBranchConfig(branchId);
+    return (
+      cfg.plans.find(
+        (p) => p.id === planId || (Array.isArray(p.aliases) && p.aliases.includes(planId))
+      ) || null
+    );
   }
 
-  function getComplimentaryAddonById(addonId) {
+  function getFreeAddonById(addonId, branchId) {
     if (!addonId || typeof addonId !== "string") return null;
-    return COMPLIMENTARY_ADDONS.find((a) => a.id === addonId) || null;
+    const cfg = getBranchConfig(branchId);
+    const list = cfg.offer?.addons || [];
+    return list.find((a) => a.id === addonId) || null;
   }
 
-  function getPlanOfferInfo(planId, durationDays = DEFAULT_DURATION_DAYS, referenceDate = new Date()) {
-    const rawPlan = getPlanRaw(planId);
+  function getPlanOfferInfo(
+    planId,
+    durationDays = DEFAULT_DURATION_DAYS,
+    referenceDate = new Date(),
+    branchId
+  ) {
+    const cfg = getBranchConfig(branchId);
+    const rawPlan = getPlanRaw(planId, cfg.branchId);
     const duration = getDurationConfig(durationDays);
     if (!rawPlan) {
       return {
         eligible: false,
+        type: null,
         offerId: null,
         originalBasePrice: null,
         basePrice: null,
         savingsAmount: 0,
+        maxValueAmount: 0,
+        addonDurationDays: 0,
         savingsTag: "",
-        addonTag: "",
+        title: "",
+        subtitle: "",
+        badgeTag: "",
         addons: []
       };
     }
 
     const regularPrice = rawPlan.regularBasePrices[duration.days];
-    const offer = PROMO_OFFERS["30-day-bowl-offer"];
+    const offer = cfg.offer;
     const eligible = Boolean(
       offer &&
         isOfferActive(offer, referenceDate) &&
         duration.days === offer.durationDays &&
-        offer.eligiblePlanIds.includes(rawPlan.id) &&
-        typeof offer.offerBasePrices[rawPlan.id] === "number"
+        offer.eligiblePlanIds.includes(rawPlan.id)
     );
 
     if (!eligible) {
       return {
         eligible: false,
+        type: null,
         offerId: null,
         originalBasePrice: null,
         basePrice: regularPrice,
         savingsAmount: 0,
+        maxValueAmount: 0,
+        addonDurationDays: 0,
         savingsTag: "",
-        addonTag: "",
+        title: "",
+        subtitle: "",
+        badgeTag: "",
         addons: []
       };
     }
 
-    const originalPrice = offer.originalBasePrices[rawPlan.id] || regularPrice;
-    const offerPrice = offer.offerBasePrices[rawPlan.id];
+    if (offer.type === "free-addon") {
+      return {
+        eligible: true,
+        type: "free-addon",
+        offerId: offer.id,
+        originalBasePrice: null,
+        basePrice: regularPrice,
+        savingsAmount: 0,
+        maxValueAmount: offer.maxValueAmount || 0,
+        addonDurationDays: offer.addonDurationDays || 7,
+        savingsTag: offer.savingsTag,
+        title: offer.title,
+        subtitle: offer.subtitle,
+        badgeTag: offer.badgeTag,
+        addons: offer.addons.slice()
+      };
+    }
+
+    const originalPrice = offer.originalBasePrices?.[rawPlan.id] ?? regularPrice;
+    const offerPrice = offer.offerBasePrices?.[rawPlan.id] ?? regularPrice;
     const savingsAmount = Math.max(0, originalPrice - offerPrice);
 
     return {
       eligible: true,
+      type: "price-discount",
       offerId: offer.id,
       originalBasePrice: originalPrice,
       basePrice: offerPrice,
       savingsAmount,
+      maxValueAmount: savingsAmount,
+      addonDurationDays: 0,
       savingsTag: offer.savingsTag || `Save ${formatRupees(savingsAmount)}`,
-      addonTag: offer.addonTag || "FREE Egg or Ragi Java",
-      addons: offer.addons.slice()
+      title: offer.savingsTag || `Save ${formatRupees(savingsAmount)}`,
+      subtitle: "",
+      badgeTag: offer.badgeTag || offer.savingsTag || `Save ${formatRupees(savingsAmount)}`,
+      addons: []
     };
   }
 
-  function getOfferSummary(durationDays = DEFAULT_DURATION_DAYS, referenceDate = new Date()) {
+  function getOfferSummary(
+    durationDays = DEFAULT_DURATION_DAYS,
+    referenceDate = new Date(),
+    branchId
+  ) {
+    const cfg = getBranchConfig(branchId);
     const dur = getDurationConfig(durationDays);
-    const offer = PROMO_OFFERS["30-day-bowl-offer"];
+    const offer = cfg.offer;
     const active = Boolean(offer && dur.days === offer.durationDays && isOfferActive(offer, referenceDate));
-    const plans = getPlans(referenceDate).filter((p) =>
+    const plans = getPlans(referenceDate, cfg.branchId).filter((p) =>
       offer?.eligiblePlanIds.includes(p.id)
     );
     return {
+      branchId: cfg.branchId,
       active,
+      type: active ? offer.type : null,
       offerId: offer ? offer.id : null,
       startDate: offer ? offer.startDate : null,
       expiryDate: offer ? offer.expiryDate : null,
       durationDays: dur.days,
-      savingsAmount: active ? offer.savingsAmount : 0,
+      savingsAmount: active && offer.type === "price-discount" ? offer.savingsAmount : 0,
+      maxValueAmount: active ? offer.maxValueAmount || offer.savingsAmount || 0 : 0,
+      addonDurationDays: active ? offer.addonDurationDays || 0 : 0,
+      title: active ? offer.title || offer.savingsTag : "",
+      subtitle: active ? offer.subtitle || "" : "",
       savingsTag: active ? offer.savingsTag : "",
-      addonTag: active ? offer.addonTag : "",
+      badgeTag: active ? offer.badgeTag || offer.savingsTag : "",
       eligiblePlans: plans
     };
   }
 
-  function getLinkedProduct(plan) {
-    if (!plan || !plan.productId) return null;
-    return global.FreshBowlProducts?.getById(plan.productId) || null;
+  function getLinkedProduct(productId) {
+    if (!productId) return null;
+    return global.FreshBowlProducts?.getById(productId) || null;
   }
 
-  function getPlanDetails(plan, referenceDate = new Date()) {
-    const product = getLinkedProduct(plan);
-    const ingredients = product?.ingredients ? product.ingredients.join(" • ") : "";
-    const offer15 = getPlanOfferInfo(plan.id, 15, referenceDate);
-    const offer30 = getPlanOfferInfo(plan.id, 30, referenceDate);
+  function getPlanDetails(plan, referenceDate = new Date(), branchId) {
+    const cfg = getBranchConfig(branchId);
+    const product = getLinkedProduct(plan.productId);
+    const secondaryProduct = plan.secondaryProductId
+      ? getLinkedProduct(plan.secondaryProductId)
+      : null;
+
+    let ingredients = product?.ingredients ? product.ingredients.join(" • ") : "";
+    if (secondaryProduct?.ingredients) {
+      ingredients = `${ingredients} + ${secondaryProduct.name} (${secondaryProduct.ingredients.join(" • ")})`;
+    }
+
+    const offer15 = getPlanOfferInfo(plan.id, 15, referenceDate, cfg.branchId);
+    const offer30 = getPlanOfferInfo(plan.id, 30, referenceDate, cfg.branchId);
 
     return {
+      branchId: cfg.branchId,
       id: plan.id,
       productId: plan.productId,
+      secondaryProductId: plan.secondaryProductId || null,
       name: plan.name,
+      dailyServing: plan.dailyServing || "One Item Per Day",
+      isCombo: Boolean(plan.isCombo),
       regularBasePrices: { ...plan.regularBasePrices },
       basePrices: {
         15: offer15.basePrice,
@@ -302,24 +411,28 @@
         30: offer30
       },
       product,
-      image: product?.images?.[0] || "",
+      secondaryProduct,
+      image: plan.customImage || product?.images?.[0] || "",
       ingredients
     };
   }
 
-  function getPlans(referenceDate = new Date()) {
-    return SUBSCRIPTION_PLANS.map((plan) => getPlanDetails(plan, referenceDate));
+  function getPlans(referenceDate = new Date(), branchId) {
+    const cfg = getBranchConfig(branchId);
+    return cfg.plans.map((plan) => getPlanDetails(plan, referenceDate, cfg.branchId));
   }
 
-  function getPlanById(id, referenceDate = new Date()) {
-    const found = getPlanRaw(id);
-    return found ? getPlanDetails(found, referenceDate) : null;
+  function getPlanById(id, referenceDate = new Date(), branchId) {
+    const cfg = getBranchConfig(branchId);
+    const found = getPlanRaw(id, cfg.branchId);
+    return found ? getPlanDetails(found, referenceDate, cfg.branchId) : null;
   }
 
-  function getPlanByProductId(productId, referenceDate = new Date()) {
+  function getPlanByProductId(productId, referenceDate = new Date(), branchId) {
     if (!productId || typeof productId !== "string") return null;
-    const found = SUBSCRIPTION_PLANS.find((p) => p.productId === productId);
-    return found ? getPlanDetails(found, referenceDate) : null;
+    const cfg = getBranchConfig(branchId);
+    const found = cfg.plans.find((p) => p.productId === productId);
+    return found ? getPlanDetails(found, referenceDate, cfg.branchId) : null;
   }
 
   function getDistanceTierById(id) {
@@ -342,44 +455,53 @@
     return global.FreshBowlBranches?.getSelected() || null;
   }
 
-  function getDeliveryCharge(distanceId, durationDays = DEFAULT_DURATION_DAYS) {
+  function getDeliveryCharge(
+    distanceId,
+    durationDays = DEFAULT_DURATION_DAYS,
+    branchId
+  ) {
     const tier = getDistanceTierById(distanceId);
     const duration = getDurationConfig(durationDays);
-    if (!tier || tier.contactOnly || typeof tier.monthlyDeliveryCharge !== "number") {
-      return null;
-    }
-    return tier.monthlyDeliveryCharge * duration.deliveryMultiplier;
+    const cfg = getBranchConfig(branchId);
+    if (!tier || tier.contactOnly) return null;
+    const charge = cfg.deliveryCharges?.[duration.days]?.[tier.id];
+    return typeof charge === "number" ? charge : null;
   }
 
   function getPlanPricing(
     planId,
     distanceId,
     durationDays = DEFAULT_DURATION_DAYS,
-    referenceDate = new Date()
+    referenceDate = new Date(),
+    branchId
   ) {
-    const plan = getPlanById(planId, referenceDate);
+    const cfg = getBranchConfig(branchId);
+    const plan = getPlanById(planId, referenceDate, cfg.branchId);
     const tier = getDistanceTierById(distanceId);
     const duration = getDurationConfig(durationDays);
     if (!plan || !tier || tier.contactOnly) return null;
 
-    const offer = getPlanOfferInfo(plan.id, duration.days, referenceDate);
-    const deliveryCharge = getDeliveryCharge(tier.id, duration.days);
+    const offer = getPlanOfferInfo(plan.id, duration.days, referenceDate, cfg.branchId);
+    const deliveryCharge = getDeliveryCharge(tier.id, duration.days, cfg.branchId);
     if (typeof offer.basePrice !== "number" || typeof deliveryCharge !== "number") {
       return null;
     }
 
     const totalPrice = offer.basePrice + deliveryCharge;
     const originalTotalPrice =
-      offer.eligible && typeof offer.originalBasePrice === "number"
+      offer.eligible &&
+      offer.type === "price-discount" &&
+      typeof offer.originalBasePrice === "number"
         ? offer.originalBasePrice + deliveryCharge
         : null;
 
     return {
+      branchId: cfg.branchId,
       plan,
       tier,
       duration,
       basePrice: offer.basePrice,
-      originalBasePrice: offer.originalBasePrice,
+      originalBasePrice: originalTotalPrice !== null ? offer.originalBasePrice : null,
       deliveryCharge,
       totalPrice,
       originalTotalPrice,
@@ -426,13 +548,15 @@
     instructions
   }) {
     const branch = resolveBranch(branchId);
-    const pricing = getPlanPricing(planId, distanceId, durationDays);
+    const pricing = getPlanPricing(planId, distanceId, durationDays, new Date(), branch?.id);
     if (!branch || !pricing) return null;
 
     const { plan, tier, duration, basePrice, originalBasePrice, deliveryCharge, totalPrice, offer } = pricing;
     const deliveryText =
       deliveryCharge === 0 ? "₹0 (Free within 3 KM)" : formatRupees(deliveryCharge);
-    const selectedAddon = offer.eligible ? getComplimentaryAddonById(addonId) : null;
+    const servingsLabel = plan.isCombo
+      ? `${duration.servings} Combos (${duration.servings * 2} Items — 2 Items Per Day)`
+      : `${duration.servings} Servings`;
 
     const lines = [
       "Fresh Bowl – Breakfast Subscription Booking",
@@ -442,22 +566,25 @@
       `Selected Branch: ${branch.name}`,
       `Selected Product: ${plan.name}`,
       `Subscription Duration: ${duration.label}`,
-      "Quantity: One Item Per Day",
-      `Total Servings: ${duration.servings}`,
+      `Quantity: ${plan.dailyServing}`,
+      `Total Servings: ${servingsLabel}`,
       `Delivery Address: ${String(address).trim()}`,
       `Delivery Distance: ${tier.shortLabel}`,
       `Preferred Start Date: ${String(startDate).trim()}`
     ];
 
-    if (offer.eligible && typeof originalBasePrice === "number") {
+    if (offer.eligible && offer.type === "free-addon") {
+      const selectedAddon = getFreeAddonById(addonId, branch.id);
+      lines.push(
+        `Base Plan Price: ${formatRupees(basePrice)}`,
+        `Special Offer: ${offer.title} — ${offer.subtitle} (${offer.savingsTag})`,
+        `Complimentary Add-on (7 Days Only): ${selectedAddon ? selectedAddon.displayLabel : offer.subtitle}`
+      );
+    } else if (offer.eligible && offer.type === "price-discount" && typeof originalBasePrice === "number") {
       lines.push(
         `Original Plan Price: ${formatRupees(originalBasePrice)}`,
-        `Offer Plan Price: ${formatRupees(basePrice)} (${offer.savingsTag})`,
-        `Complimentary Add-on: ${selectedAddon ? selectedAddon.displayLabel : offer.addonTag}`
+        `Offer Plan Price: ${formatRupees(basePrice)} (${offer.savingsTag})`
       );
-      if (selectedAddon?.scheduleNote) {
-        lines.push(`Add-on Schedule: ${selectedAddon.scheduleNote}`);
-      }
     } else {
       lines.push(`Base Plan Price: ${formatRupees(basePrice)}`);
     }
@@ -491,10 +618,17 @@
     const pricing = getPlanPricing(
       payload?.planId,
       payload?.distanceId,
-      payload?.durationDays
+      payload?.durationDays,
+      new Date(),
+      branch.id
     );
     if (!pricing) return null;
-    if (pricing.offer.eligible && !getComplimentaryAddonById(payload?.addonId)) {
+
+    if (
+      pricing.offer.eligible &&
+      pricing.offer.type === "free-addon" &&
+      !getFreeAddonById(payload?.addonId, branch.id)
+    ) {
       return null;
     }
 
@@ -512,23 +646,32 @@
 
   function renderOfferTagsHtml(offer, escapeHtml) {
     if (!offer || !offer.eligible) return "";
+    if (offer.type === "free-addon") {
+      return `
+      <div class="fb-sub-offer-tags">
+        <span class="fb-offer-save-pill">${escapeHtml(offer.savingsTag)}</span>
+        <span class="fb-offer-save-pill" style="background:#fff4cc;color:#075e20;border-color:rgba(7,94,32,0.16);">${escapeHtml(offer.badgeTag)}</span>
+      </div>`;
+    }
     return `
       <div class="fb-sub-offer-tags">
         <span class="fb-offer-save-pill">${escapeHtml(offer.savingsTag)}</span>
-        <span class="fb-offer-addon-pill">${escapeHtml(offer.addonTag)}</span>
       </div>`;
   }
 
   function renderCompactSubscriptionCard(planDetails, durationDays, options = {}) {
     const escapeHtml = global.FreshBowlUI.escapeHtml;
+    const branchId = resolveBranchId(options.branchId || planDetails?.branchId);
     const duration = getDurationConfig(durationDays);
-    const livePlan = getPlanById(planDetails.id) || planDetails;
+    const livePlan = getPlanById(planDetails.id, new Date(), branchId) || planDetails;
     const pricing = getPlanPricing(
       livePlan.id,
       options.distanceId || "0-3",
-      duration.days
+      duration.days,
+      new Date(),
+      branchId
     );
-    const offer = pricing?.offer || getPlanOfferInfo(livePlan.id, duration.days);
+    const offer = pricing?.offer || getPlanOfferInfo(livePlan.id, duration.days, new Date(), branchId);
     const href = `subscription.html?plan=${encodeURIComponent(livePlan.id)}&duration=${duration.days}#subscriptionBookingSection`;
     const nutritionStripHtml = global.FreshBowlUI?.renderNutritionStrip
       ? global.FreshBowlUI.renderNutritionStrip(livePlan.product)
@@ -541,7 +684,12 @@
     let priceHtml = "";
     if (options.priceDisplay) {
       priceHtml = escapeHtml(options.priceDisplay);
-    } else if (pricing && offer.eligible && typeof pricing.originalTotalPrice === "number") {
+    } else if (
+      pricing &&
+      offer.eligible &&
+      offer.type === "price-discount" &&
+      typeof pricing.originalTotalPrice === "number"
+    ) {
       priceHtml = `<del class="fb-sub-old-price">${escapeHtml(formatRupees(pricing.originalTotalPrice))}</del> <span>${escapeHtml(formatRupees(pricing.totalPrice))}</span><span class="fb-sub-unit"> / ${escapeHtml(duration.label)}</span>`;
     } else {
       const displayPrice = pricing
@@ -558,7 +706,7 @@
         </a>
         <div class="fb-sub-info">
           <div class="fb-sub-body">
-            <span class="fb-product-cat">One Item Per Day</span>
+            <span class="fb-product-cat">${escapeHtml(livePlan.dailyServing)}</span>
             <h3 class="fb-sub-title">
               <a href="${href}">${escapeHtml(livePlan.name)}</a>
             </h3>${nutritionStripHtml}
@@ -588,7 +736,10 @@
       if (!promoOfferLine) return;
       const summary = getOfferSummary(30);
       if (summary.active) {
-        promoOfferLine.textContent = `${summary.savingsTag} + ${summary.addonTag} on eligible 30-day bowl plans.`;
+        promoOfferLine.textContent =
+          summary.type === "free-addon"
+            ? `${summary.title} — ${summary.subtitle} (${summary.savingsTag}) on eligible 30-day SR Nagar plans.`
+            : `${summary.savingsTag} on eligible 30-day bowl plans.`;
         promoOfferLine.classList.remove("d-none");
       } else {
         promoOfferLine.textContent = "";
@@ -621,6 +772,11 @@
           render();
         }
       });
+    });
+
+    global.addEventListener("freshbowl:branch-changed", () => {
+      syncPromoBannerCopy();
+      render();
     });
 
     syncPromoBannerCopy();
@@ -659,7 +815,8 @@
       ? parseInt(paramDuration, 10)
       : DEFAULT_DURATION_DAYS;
     let activeDistanceId = "0-3";
-    let selectedPlanId = getPlanById(paramPlan) ? paramPlan : SUBSCRIPTION_PLANS[0].id;
+    const resolvedParamPlan = getPlanById(paramPlan);
+    let selectedPlanId = resolvedParamPlan ? resolvedParamPlan.id : getPlans()[0].id;
 
     if (planSelect) planSelect.value = selectedPlanId;
     if (durationSelect) durationSelect.value = String(activeDuration);
@@ -685,6 +842,17 @@
       });
       addonError?.classList.add("d-none");
       addonGroup?.classList.remove("is-invalid-group");
+    }
+
+    function syncAddonControls() {
+      const offer = getPlanOfferInfo(selectedPlanId, activeDuration);
+      const needsAddon = Boolean(offer.eligible && offer.type === "free-addon");
+      if (addonGroup) {
+        addonGroup.classList.toggle("d-none", !needsAddon);
+      }
+      if (!needsAddon) {
+        clearSelectedAddon();
+      }
     }
 
     function clearGymNameField() {
@@ -717,16 +885,6 @@
       }
     }
 
-    function syncAddonControls() {
-      const offer = getPlanOfferInfo(selectedPlanId, activeDuration);
-      if (addonGroup) {
-        addonGroup.classList.toggle("d-none", !offer.eligible);
-      }
-      if (!offer.eligible) {
-        clearSelectedAddon();
-      }
-    }
-
     function renderBookingBranchCards() {
       const wrap = document.getElementById("subBookingBranchCards");
       if (!wrap) return;
@@ -736,7 +894,10 @@
       wrap.innerHTML = branches
         .map((branch) => {
           const active = branch.id === selectedId;
-          const shortLoc = branch.id === "sr-nagar" ? "SR Nagar Metro" : "Pragathi Nagar";
+          const shortLoc = branch.locationLabel;
+          const phonesText = branch.secondaryPhone
+            ? `${branch.phone} / ${branch.secondaryPhone}`
+            : branch.phone;
           return `
             <button
               type="button"
@@ -752,7 +913,7 @@
               <div class="fb-sub-branch-info">
                 <strong class="fb-sub-branch-name">${escapeHtml(branch.name)}</strong>
                 <span class="fb-sub-branch-loc">${escapeHtml(shortLoc)}</span>
-                <small class="fb-sub-branch-phone"><i class="fa-solid fa-phone me-1"></i>${escapeHtml(branch.phone)}</small>
+                <small class="fb-sub-branch-phone"><i class="fa-solid fa-phone me-1"></i>${escapeHtml(phonesText)}</small>
               </div>
             </button>`;
         })
@@ -776,14 +937,20 @@
       }
 
       if (planSelect) {
+        const prevVal = planSelect.value || selectedPlanId;
         getPlans().forEach((plan) => {
           const opt = planSelect.querySelector(`option[value="${plan.id}"]`);
           if (!opt) return;
           const offer = getPlanOfferInfo(plan.id, dur.days);
-          opt.textContent = offer.eligible
-            ? `${plan.name} (${formatRupees(offer.basePrice)} — ${offer.savingsTag}, was ${formatRupees(offer.originalBasePrice)})`
-            : `${plan.name} (${formatRupees(offer.basePrice)} base)`;
+          if (offer.eligible && offer.type === "price-discount") {
+            opt.textContent = `${plan.name} (${formatRupees(offer.basePrice)} — ${offer.savingsTag}, was ${formatRupees(offer.originalBasePrice)})`;
+          } else if (offer.eligible && offer.type === "free-addon") {
+            opt.textContent = `${plan.name} (${formatRupees(offer.basePrice)} — ${offer.badgeTag})`;
+          } else {
+            opt.textContent = `${plan.name} (${formatRupees(offer.basePrice)} base)`;
+          }
         });
+        planSelect.value = prevVal;
       }
 
       if (distanceSelect) {
@@ -842,8 +1009,15 @@
       const noBranchAlertEl = document.getElementById("subNoBranchAlert");
       const noticeTitleEl = document.getElementById("subNoticeBranchTitle");
       const noticeNameEl = document.getElementById("subNoticeBranchName");
+      const heroTaglineEl = document.getElementById("subHeroTagline");
 
       if (branch) {
+        if (heroTaglineEl) {
+          heroTaglineEl.textContent =
+            branch.id === "sr-nagar"
+              ? "Freshly Prepared • Single Bowls & Daily Combo • Delivery Included in Plan Price"
+              : "One Item Per Day • Freshly Prepared • Delivery Included in Plan Price";
+        }
         if (heroDescEl) {
           heroDescEl.textContent = `Your favourite breakfast, delivered fresh every morning! Choose a 15-day or 30-day plan and delivery distance below to book directly with our ${branch.name} branch on WhatsApp.`;
         }
@@ -861,9 +1035,11 @@
         if (cardEyebrowEl) cardEyebrowEl.textContent = branch.subscriptionTitle;
         if (cardLocationEl) cardLocationEl.textContent = branch.locationLabel;
         if (cardContactEl) {
-          cardContactEl.innerHTML = `<strong>Contact:</strong> ${
-            branch.id === "sr-nagar" ? "Rajashekhar – " : ""
-          }<a href="tel:${escapeHtml(branch.internationalPhone)}"><strong>${escapeHtml(branch.phone)}</strong></a>`;
+          if (branch.id === "sr-nagar" && branch.secondaryPhone) {
+            cardContactEl.innerHTML = `<strong>WhatsApp / Call:</strong> ${escapeHtml(branch.contactName)} – <a href="tel:${escapeHtml(branch.internationalPhone)}"><strong>${escapeHtml(branch.phone)}</strong></a> / <a href="tel:${escapeHtml(branch.secondaryInternationalPhone)}"><strong>${escapeHtml(branch.secondaryPhone)}</strong></a>`;
+          } else {
+            cardContactEl.innerHTML = `<strong>Contact:</strong> <a href="tel:${escapeHtml(branch.internationalPhone)}"><strong>${escapeHtml(branch.phone)}</strong></a>`;
+          }
         }
         cardSelectBtnWrap?.classList.add("d-none");
         if (plansEyebrowEl) plansEyebrowEl.textContent = `${dur.label} Plans • ${branch.name}`;
@@ -881,7 +1057,7 @@
         if (branchInputEl) {
           branchInputEl.value =
             branch.id === "sr-nagar"
-              ? "SR Nagar (SR Nagar Metro)"
+              ? `${branch.name} (${branch.locationLabel})`
               : branch.name;
         }
         const distanceHintEl = document.getElementById("subDistanceBranchHint");
@@ -891,14 +1067,18 @@
         if (summaryBranchEl) summaryBranchEl.textContent = branch.name;
         if (submitNoteEl) {
           submitNoteEl.textContent =
-            branch.id === "sr-nagar"
-              ? `Delivery distance, start date, and payment arrangements will be confirmed by ${branch.contactName} (${branch.phone}) on WhatsApp.`
+            branch.id === "sr-nagar" && branch.secondaryPhone
+              ? `Delivery distance, start date, and payment arrangements will be confirmed by ${branch.contactName} (${branch.phone} / ${branch.secondaryPhone}) on WhatsApp.`
               : `Delivery distance, start date, and payment arrangements will be confirmed by ${branch.name} (${branch.phone}) on WhatsApp.`;
         }
         if (noticeTitleEl) noticeTitleEl.textContent = `WhatsApp Opened for ${branch.name}`;
         if (noticeNameEl) noticeNameEl.textContent = branch.name;
         noBranchAlertEl?.classList.add("d-none");
       } else {
+        if (heroTaglineEl) {
+          heroTaglineEl.textContent =
+            "Freshly Prepared • Single Bowls & Daily Combo • Delivery Included in Plan Price";
+        }
         if (heroDescEl) {
           heroDescEl.textContent =
             "Your favourite breakfast, delivered fresh every morning! Select SR Nagar or Pragathi Nagar to view branch contact details and book your 15-day or 30-day plan on WhatsApp.";
@@ -917,7 +1097,7 @@
         if (cardEyebrowEl) cardEyebrowEl.textContent = "Available at Both Branches";
         if (cardLocationEl) cardLocationEl.textContent = "SR Nagar & Pragathi Nagar";
         if (cardContactEl) {
-          cardContactEl.innerHTML = `<strong>Contacts:</strong> <a href="tel:+919392438030">9392438030</a> (SR Nagar) · <a href="tel:+917286999773">7286999773</a> (Pragathi Nagar)`;
+          cardContactEl.innerHTML = `<strong>Contacts:</strong> <a href="tel:+919392438030">9392438030</a> / <a href="tel:+919705202372">9705202372</a> (SR Nagar) · <a href="tel:+917286999773">7286999773</a> (Pragathi Nagar)`;
         }
         cardSelectBtnWrap?.classList.remove("d-none");
         if (plansEyebrowEl) plansEyebrowEl.textContent = `${dur.label} Plans • SR Nagar & Pragathi Nagar`;
@@ -965,7 +1145,7 @@
           const breakdownText = isAbove6
             ? "Above 6 KM — confirm availability"
             : pricing.deliveryCharge === 0
-              ? `Offer Base ${formatRupees(pricing.basePrice)} • Delivery ₹0`
+              ? `Base ${formatRupees(pricing.basePrice)} • Delivery ₹0`
               : `Base ${formatRupees(pricing.basePrice)} + ${formatRupees(pricing.deliveryCharge)} delivery`;
 
           let customActionHtml = null;
@@ -989,11 +1169,7 @@
             distanceId: displayTier.id,
             deliveryMeta: `${tier.label} • Free Delivery Within 3 KM`,
             priceDisplay,
-            breakdownText: pricing.offer.eligible || pricing.deliveryCharge > 0 || isAbove6
-              ? (pricing.offer.eligible && !isAbove6 && pricing.deliveryCharge === 0
-                  ? `Base ${formatRupees(pricing.basePrice)} • Delivery ₹0`
-                  : breakdownText)
-              : `Base ${formatRupees(pricing.basePrice)} • Delivery ₹0`,
+            breakdownText,
             customActionHtml
           });
         })
@@ -1019,10 +1195,14 @@
       const branch = global.FreshBowlBranches.getSelected();
       const pricing = getPlanPricing(selectedPlanId, formDistanceId, dur.days);
       const offer = getPlanOfferInfo(selectedPlanId, dur.days);
-      const selectedAddon = getComplimentaryAddonById(getSelectedAddonId());
+      const selectedAddon =
+        offer.eligible && offer.type === "free-addon"
+          ? getFreeAddonById(getSelectedAddonId())
+          : null;
 
       const summaryBase = document.getElementById("subSummaryBase");
       const summaryOfferRow = document.getElementById("subSummaryOfferRow");
+      const summaryOfferLabel = document.getElementById("subSummaryOfferLabel");
       const summaryOffer = document.getElementById("subSummaryOffer");
       const summaryAddonRow = document.getElementById("subSummaryAddonRow");
       const summaryAddon = document.getElementById("subSummaryAddon");
@@ -1035,16 +1215,34 @@
       const above6FormAlert = document.getElementById("subFormAbove6Alert");
 
       if (summaryDuration) summaryDuration.textContent = dur.label;
-      if (summaryServings) summaryServings.textContent = `${dur.servings} Servings`;
+      if (summaryServings) {
+        summaryServings.textContent = pricing?.plan?.isCombo
+          ? `${dur.servings} Combos (${dur.servings * 2} Items)`
+          : `${dur.servings} Servings`;
+      }
 
       if (summaryOfferRow) summaryOfferRow.classList.toggle("d-none", !offer.eligible);
-      if (summaryOffer) summaryOffer.textContent = offer.eligible ? offer.savingsTag : "";
-      if (summaryAddonRow) summaryAddonRow.classList.toggle("d-none", !offer.eligible);
+      if (summaryOfferLabel) {
+        summaryOfferLabel.textContent =
+          offer.eligible && offer.type === "free-addon"
+            ? "30-Day Special Offer"
+            : "30-Day Bowl Offer";
+      }
+      if (summaryOffer) {
+        summaryOffer.textContent = offer.eligible
+          ? offer.type === "free-addon"
+            ? `${offer.title} (${offer.savingsTag})`
+            : offer.savingsTag
+          : "";
+      }
+
+      const showAddonRow = Boolean(offer.eligible && offer.type === "free-addon");
+      if (summaryAddonRow) summaryAddonRow.classList.toggle("d-none", !showAddonRow);
       if (summaryAddon) {
-        summaryAddon.textContent = offer.eligible
+        summaryAddon.textContent = showAddonRow
           ? selectedAddon
             ? selectedAddon.displayLabel
-            : "Choose Egg or Ragi Java"
+            : "Choose Boiled Egg or Ragi Java"
           : "";
       }
 
@@ -1061,9 +1259,13 @@
       if (submitBtn) submitBtn.disabled = !branch;
 
       if (summaryPlan) summaryPlan.textContent = pricing.plan.name;
-      if (summaryQty) summaryQty.textContent = "One Item Per Day";
+      if (summaryQty) summaryQty.textContent = pricing.plan.dailyServing;
       if (summaryBase) {
-        if (offer.eligible && typeof pricing.originalBasePrice === "number") {
+        if (
+          offer.eligible &&
+          offer.type === "price-discount" &&
+          typeof pricing.originalBasePrice === "number"
+        ) {
           summaryBase.innerHTML = `<del class="text-muted fw-normal me-1">${escapeHtml(formatRupees(pricing.originalBasePrice))}</del>${escapeHtml(formatRupees(pricing.basePrice))}`;
         } else {
           summaryBase.textContent = formatRupees(pricing.basePrice);
@@ -1097,10 +1299,7 @@
       const branchCardBtn = event.target.closest("[data-sub-branch]");
       if (branchCardBtn) {
         const branchId = branchCardBtn.getAttribute("data-sub-branch");
-        const branch = global.FreshBowlBranches.setSelected(branchId);
-        if (branch) {
-          global.FreshBowlUI.showToast(`Branch set to ${branch.name}.`, "success");
-        }
+        global.FreshBowlBranches.setSelected(branchId);
       }
     });
 
@@ -1189,7 +1388,6 @@
       form.addEventListener("submit", (event) => {
         event.preventDefault();
 
-        // Revalidate offer & prices live before proceeding
         revalidateOfferAndUI();
 
         const branch = global.FreshBowlBranches.getSelected();
@@ -1229,9 +1427,10 @@
           valid = false;
         }
 
-        const liveOffer = getPlanOfferInfo(selectedPlanId, activeDuration);
-        const addonId = liveOffer.eligible ? getSelectedAddonId() : "";
-        if (liveOffer.eligible && !getComplimentaryAddonById(addonId)) {
+        const liveOffer = getPlanOfferInfo(selectedPlanId, activeDuration, new Date(), branch.id);
+        const needsAddon = Boolean(liveOffer.eligible && liveOffer.type === "free-addon");
+        const addonId = needsAddon ? getSelectedAddonId() : "";
+        if (needsAddon && !getFreeAddonById(addonId, branch.id)) {
           addonError?.classList.remove("d-none");
           addonGroup?.classList.add("is-invalid-group");
           valid = false;
@@ -1276,12 +1475,12 @@
           const firstInvalid = form.querySelector(".is-invalid");
           if (firstInvalid) {
             firstInvalid.focus();
-          } else if (liveOffer.eligible && !addonId) {
+          } else if (needsAddon && !addonId) {
             addonGroup?.scrollIntoView({ behavior: "smooth", block: "center" });
           }
           global.FreshBowlUI.showToast(
-            liveOffer.eligible && !addonId
-              ? "Please complete required details and choose your FREE add-on."
+            needsAddon && !addonId
+              ? "Please complete required details and select your 7-day FREE add-on."
               : "Please complete all required subscription booking details.",
             "warning"
           );
@@ -1349,19 +1548,21 @@
   global.FreshBowlSubscription = {
     DURATIONS,
     DEFAULT_DURATION_DAYS,
+    DEFAULT_BRANCH_ID,
     DISTANCE_TIERS,
-    COMPLIMENTARY_ADDONS,
-    PROMO_OFFERS,
-    SUBSCRIPTION_PLANS,
+    BRANCH_SUBSCRIPTION_CONFIGS,
+    SR_NAGAR_FREE_ADDONS,
+    resolveBranchId,
+    getBranchConfig,
     isOfferActive,
     getDurationConfig,
     isValidDuration,
     getPlans,
     getPlanById,
     getPlanByProductId,
+    getFreeAddonById,
     getPlanOfferInfo,
     getOfferSummary,
-    getComplimentaryAddonById,
     getDistanceTierById,
     getDeliveryCharge,
     getPlanPricing,
