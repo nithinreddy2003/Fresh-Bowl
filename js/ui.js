@@ -449,6 +449,14 @@
       </div>`;
   }
 
+  function getProductSrcset(src) {
+    if (!src || !/^img\/products\/[^/]+\.webp$/i.test(src)) return "";
+    const sm = src.replace(/^img\/products\//i, "img/products/sm/");
+    const md = src.replace(/^img\/products\//i, "img/products/md/");
+    const fullW = /high-protein-oats-bowl-2\.webp$/i.test(src) ? "877w" : "960w";
+    return `${sm} 480w, ${md} 768w, ${src} ${fullW}`;
+  }
+
   function renderProductCard(product, branchId) {
     const available = global.FreshBowlProducts.isAvailable(product, branchId);
     const priceDisplay = global.FreshBowlProducts.formatPriceDisplay(product, branchId);
@@ -464,8 +472,12 @@
       badgeHtml = `<span class="badge-soft badge-sronly">SR Nagar Only</span>`;
     }
 
-    const primaryImg = escapeHtml(product.images[0]);
-    const secondaryImg = escapeHtml(product.images[1] || product.images[0]);
+    const primaryRaw = product.images[0];
+    const secondaryRaw = product.images[1] || product.images[0];
+    const primaryImg = escapeHtml(primaryRaw);
+    const secondaryImg = escapeHtml(secondaryRaw);
+    const primarySrcset = getProductSrcset(primaryRaw);
+    const secondarySrcset = getProductSrcset(secondaryRaw);
     const detailHref = `product-details.html?id=${encodeURIComponent(product.id)}`;
     const nutritionStripHtml = renderNutritionStrip(product);
 
@@ -473,8 +485,8 @@
       <article class="product-card fb-product-card ${available ? "" : "is-unavailable"}" data-product-id="${escapeHtml(product.id)}">
         <a href="${detailHref}" class="product-media fb-product-media d-block">
           ${badgeHtml}
-          <img src="${primaryImg}" alt="${escapeHtml(product.name)}" class="fb-img-primary" loading="lazy" />
-          <img src="${secondaryImg}" alt="${escapeHtml(product.name)} alternate view" class="fb-img-secondary" loading="lazy" />
+          <img src="${primaryImg}" ${primarySrcset ? `srcset="${escapeHtml(primarySrcset)}" sizes="(max-width: 767px) 55vw, (max-width: 1023px) 38vw, 340px"` : ""} alt="${escapeHtml(product.name)}" class="fb-img-primary" loading="lazy" decoding="async" />
+          ${secondaryRaw !== primaryRaw ? `<img data-hover-src="${secondaryImg}" ${secondarySrcset ? `data-hover-srcset="${escapeHtml(secondarySrcset)}" sizes="(max-width: 767px) 55vw, (max-width: 1023px) 38vw, 340px"` : ""} alt="${escapeHtml(product.name)} alternate view" class="fb-img-secondary" decoding="async" />` : ""}
         </a>
         <div class="product-info fb-product-info">
           <div class="fb-product-body">
@@ -583,10 +595,90 @@
     });
   }
 
+  function initNetworkBanner() {
+    let banner = null;
+    const show = () => {
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "fbNetworkBanner";
+        banner.className = "fb-network-banner";
+        banner.setAttribute("role", "status");
+        banner.setAttribute("aria-live", "polite");
+        banner.innerHTML =
+          '<span>You appear to be offline. Reconnect to place orders on WhatsApp.</span>' +
+          '<button type="button" class="fb-network-retry">Retry</button>';
+        banner.querySelector(".fb-network-retry")?.addEventListener("click", () => {
+          global.location.reload();
+        });
+        document.body.appendChild(banner);
+      }
+      banner.classList.add("show");
+    };
+    const hide = () => {
+      banner?.classList.remove("show");
+    };
+
+    if (navigator.onLine === false) show();
+    global.addEventListener("offline", show);
+    global.addEventListener("online", () => {
+      hide();
+      document.querySelectorAll("img[data-fb-failed='1']").forEach((img) => {
+        const orig = img.getAttribute("data-fb-orig-src");
+        if (orig) {
+          img.removeAttribute("data-fb-failed");
+          img.src = orig;
+        }
+      });
+    });
+  }
+
+  function initHoverImages() {
+    if (
+      !global.matchMedia ||
+      !global.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+    document.addEventListener(
+      "pointerenter",
+      (event) => {
+        if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") {
+          return;
+        }
+        const card = event.target?.closest?.(".fb-product-card");
+        if (!card) return;
+        const sec = card.querySelector("img.fb-img-secondary");
+        if (!sec) return;
+
+        const markReady = () => {
+          if (sec.complete && sec.naturalWidth > 0 && !sec.getAttribute("data-fb-failed")) {
+            card.classList.add("has-hover-ready");
+          }
+        };
+
+        const hoverSrc = sec.getAttribute("data-hover-src");
+        if (hoverSrc) {
+          const hoverSrcset = sec.getAttribute("data-hover-srcset");
+          sec.removeAttribute("data-hover-src");
+          sec.removeAttribute("data-hover-srcset");
+          sec.addEventListener("load", markReady, { once: true });
+          if (hoverSrcset) sec.setAttribute("srcset", hoverSrcset);
+          sec.setAttribute("src", hoverSrc);
+          markReady();
+        } else {
+          markReady();
+        }
+      },
+      true
+    );
+  }
+
   function initSharedUI() {
     ensureBranchModal();
     ensureMobileBottomNav();
     ensureFloatingWhatsApp();
+    initNetworkBanner();
+    initHoverImages();
     syncBranchUI();
     syncCartUI();
     handleGlobalClicks();
@@ -614,6 +706,7 @@
     closeBranchModal,
     syncBranchUI,
     syncCartUI,
+    getProductSrcset,
     renderNutritionStrip,
     renderProductCard,
     initSharedUI

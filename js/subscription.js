@@ -698,11 +698,14 @@
       priceHtml = `${escapeHtml(displayPrice)}<span class="fb-sub-unit"> / ${escapeHtml(duration.label)}</span>`;
     }
 
+    const cardSrcset = global.FreshBowlUI?.getProductSrcset
+      ? global.FreshBowlUI.getProductSrcset(livePlan.image)
+      : "";
     return `
       <article class="fb-sub-card">
         <a href="${href}" class="fb-sub-media d-block">
           <span class="badge-soft">${escapeHtml(duration.label)}</span>
-          <img src="${escapeHtml(livePlan.image)}" alt="${escapeHtml(livePlan.name)}" loading="lazy" />
+          <img src="${escapeHtml(livePlan.image)}" ${cardSrcset ? `srcset="${escapeHtml(cardSrcset)}" sizes="(max-width: 767px) 55vw, (max-width: 1023px) 55vw, 340px"` : ""} alt="${escapeHtml(livePlan.name)}" loading="lazy" decoding="async" />
         </a>
         <div class="fb-sub-info">
           <div class="fb-sub-body">

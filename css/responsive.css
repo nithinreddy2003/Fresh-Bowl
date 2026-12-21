@@ -23,7 +23,7 @@
   .story-grid,
   .cta-banner,
   .checkout-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero-section {
@@ -87,10 +87,6 @@
 
   .section-heading {
     margin-bottom: 18px;
-  }
-
-  .category-card img {
-    height: 170px;
   }
 
   .fb-branch-card {

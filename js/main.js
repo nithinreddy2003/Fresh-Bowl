@@ -5,15 +5,45 @@
 (function (global) {
   "use strict";
 
+  const FALLBACK_IMG_SVG =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 192'%3E%3Crect width='240' height='192' fill='%23F6F4E6'/%3E%3Ccircle cx='120' cy='86' r='34' fill='%23E3EFE2' stroke='%232E7D32' stroke-width='2'/%3E%3Cpath d='M96 90h48a24 24 0 0 1-48 0z' fill='%23075E20'/%3E%3Cpath d='M120 76c0-10 8-16 16-16-1 10-7 16-16 16z' fill='%238BC34A'/%3E%3Ctext x='120' y='146' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' font-weight='700' fill='%23075E20'%3EFresh Bowl%3C/text%3E%3C/svg%3E";
+
+  function initImageFallbacks() {
+    document.addEventListener(
+      "error",
+      (event) => {
+        const img = event.target;
+        if (!img || img.tagName !== "IMG") return;
+        if (img.getAttribute("data-fb-fallback-done") === "1") return;
+        const origSrc = img.getAttribute("data-fb-orig-src") || img.getAttribute("src");
+        if (!origSrc || origSrc.startsWith("data:")) return;
+
+        if (!img.getAttribute("data-fb-retried") && navigator.onLine !== false) {
+          img.setAttribute("data-fb-retried", "1");
+          img.setAttribute("data-fb-orig-src", origSrc);
+          setTimeout(() => {
+            if (!img.isConnected || img.naturalWidth > 0) return;
+            img.src = origSrc;
+          }, 1500);
+          return;
+        }
+
+        img.setAttribute("data-fb-fallback-done", "1");
+        img.setAttribute("data-fb-failed", "1");
+        img.setAttribute("data-fb-orig-src", origSrc);
+        img.removeAttribute("srcset");
+        img.src = FALLBACK_IMG_SVG;
+      },
+      true
+    );
+  }
+
   function initPreloaderAndReveal() {
     const preloader = document.getElementById("preloader");
     if (preloader) {
       const hidePreloader = () => preloader.classList.add("loaded");
-      if (document.readyState === "complete") {
-        setTimeout(hidePreloader, 150);
-      } else {
-        global.addEventListener("load", () => setTimeout(hidePreloader, 180));
-      }
+      requestAnimationFrame(hidePreloader);
+      setTimeout(hidePreloader, 450);
     }
 
     const backTop = document.getElementById("backToTop");
@@ -38,9 +68,12 @@
             }
           });
         },
-        { threshold: 0.08 }
+        { threshold: 0.05 }
       );
       reveals.forEach((el) => observer.observe(el));
+      setTimeout(() => {
+        reveals.forEach((el) => el.classList.add("visible"));
+      }, 1000);
     } else {
       reveals.forEach((el) => el.classList.add("visible"));
     }
@@ -711,6 +744,7 @@
       }
       if (totalQtyEl) totalQtyEl.textContent = String(summary.totalQty);
 
+      const deliveryPendingNote = document.getElementById("cartDeliveryPendingNote");
       let stickyTotalText = "";
       if (summary.branchSelected) {
         stickyTotalText = rupees(summary.subtotal);
@@ -719,6 +753,10 @@
           deliveryEl.textContent = summary.deliveryNote;
         }
         if (totalEl) totalEl.textContent = stickyTotalText;
+        if (deliveryPendingNote) {
+          const isFree = summary.subtotal >= 100;
+          deliveryPendingNote.classList.toggle("d-none", isFree);
+        }
         estimateHint?.classList.add("d-none");
       } else {
         const displayRange =
@@ -729,6 +767,7 @@
         if (subtotalEl) subtotalEl.textContent = displayRange;
         if (deliveryEl) deliveryEl.textContent = summary.deliveryNote;
         if (totalEl) totalEl.textContent = displayRange;
+        deliveryPendingNote?.classList.remove("d-none");
         if (estimateHint) {
           estimateHint.classList.toggle("d-none", !summary.hasVariablePrices);
         }
@@ -847,6 +886,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    initImageFallbacks();
     initPreloaderAndReveal();
     global.FreshBowlUI?.initSharedUI();
     initHomePage();

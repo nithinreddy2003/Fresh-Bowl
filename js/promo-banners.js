@@ -241,7 +241,12 @@
       .replace(/'/g, "&#39;");
   }
 
-  function renderSlideMarkup(banner, isClone = false) {
+  function getBannerSrcset(src) {
+    if (global.FreshBowlUI?.getProductSrcset) return global.FreshBowlUI.getProductSrcset(src);
+    return "";
+  }
+
+  function renderSlideMarkup(banner, isClone = false, isFirstReal = false) {
     const slideStyle = [
       `--fb-banner-bg:${banner.backgroundColor}`,
       `--fb-banner-text:${banner.textColor}`,
@@ -256,13 +261,20 @@
     const imgs = Array.isArray(banner.images) ? banner.images.slice(0, 3) : [];
     const mainImg = imgs[0];
     const sideImgs = imgs.slice(1);
+    const loadAttr = isFirstReal
+      ? 'loading="eager" fetchpriority="high" decoding="sync"'
+      : 'loading="lazy" decoding="async"';
+    const sideLoadAttr = isFirstReal
+      ? 'loading="eager" decoding="async"'
+      : 'loading="lazy" decoding="async"';
 
+    const mainSrcset = mainImg ? getBannerSrcset(mainImg.src) : "";
     const visualHtml = `
       <div class="fb-promo-visual" aria-hidden="${isClone ? "true" : "false"}">
         ${
           mainImg
             ? `<div class="fb-promo-img-main">
-                 <img src="${escapeHtml(mainImg.src)}" alt="${escapeHtml(isClone ? "" : mainImg.alt)}" loading="eager" />
+                 <img src="${escapeHtml(mainImg.src)}" ${mainSrcset ? `srcset="${escapeHtml(mainSrcset)}" sizes="(max-width: 767px) 234px, (max-width: 1023px) 333px, 468px"` : ""} alt="${escapeHtml(isClone ? "" : mainImg.alt)}" ${loadAttr} />
                </div>`
             : ""
         }
@@ -270,12 +282,13 @@
           sideImgs.length
             ? `<div class="fb-promo-img-addons">
                  ${sideImgs
-                   .map(
-                     (img) => `
+                   .map((img) => {
+                     const sset = getBannerSrcset(img.src);
+                     return `
                    <div class="fb-promo-img-addon">
-                     <img src="${escapeHtml(img.src)}" alt="${escapeHtml(isClone ? "" : img.alt)}" loading="eager" />
-                   </div>`
-                   )
+                     <img src="${escapeHtml(img.src)}" ${sset ? `srcset="${escapeHtml(sset)}" sizes="(max-width: 767px) 112px, (max-width: 1023px) 160px, 225px"` : ""} alt="${escapeHtml(isClone ? "" : img.alt)}" ${sideLoadAttr} />
+                   </div>`;
+                   })
                    .join("")}
                </div>`
             : ""
@@ -337,14 +350,14 @@
 
     const hasLoopClones = totalReal > 1;
     if (hasLoopClones) {
-      const firstClone = renderSlideMarkup(banners[0], true);
-      const lastClone = renderSlideMarkup(banners[totalReal - 1], true);
+      const firstClone = renderSlideMarkup(banners[0], true, false);
+      const lastClone = renderSlideMarkup(banners[totalReal - 1], true, false);
       track.innerHTML =
         lastClone +
-        banners.map((b) => renderSlideMarkup(b, false)).join("") +
+        banners.map((b, idx) => renderSlideMarkup(b, false, idx === 0)).join("") +
         firstClone;
     } else {
-      track.innerHTML = renderSlideMarkup(banners[0], false);
+      track.innerHTML = renderSlideMarkup(banners[0], false, true);
     }
 
     if (dotsWrap) {
